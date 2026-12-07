@@ -1,0 +1,14 @@
+[Unit]
+Description=Gujarat Sales shop
+After=network.target gs-shop-api.service
+
+[Service]
+User=gs-shop
+WorkingDirectory=/opt/gs-shop/frontend
+Environment=NODE_ENV=production API_URL=http://127.0.0.1:8101 NEXT_TELEMETRY_DISABLED=1
+ExecStart=/opt/gs-shop-node/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3101
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,2 @@
+# Server files must keep Linux line endings.
+deploy/* text eol=lf

@@ -1,0 +1,38 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { adminApi, fmtDate, rs } from "@/lib/adminApi";
+
+export default function CustomersAdmin() {
+  const [rows, setRows] = useState(null);
+  const [q, setQ] = useState("");
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    const t = setTimeout(() => adminApi(`/customers${q ? `?q=${encodeURIComponent(q)}` : ""}`).then(setRows).catch((e) => setErr(e.message)), 200);
+    return () => clearTimeout(t);
+  }, [q]);
+
+  return (
+    <>
+      <div className="page-head"><h1>Customers {rows && <small>({rows.length})</small>}</h1></div>
+      <div className="bar"><input placeholder="Name, phone or email" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+      {err && <div className="adm-err">{err}</div>}
+      {!rows ? <p className="adm-muted">Loading…</p> : rows.length === 0 ? <p className="adm-muted">No customers yet.</p> : (
+        <table className="tbl panel">
+          <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>GSTIN</th><th>Joined</th><th className="r">Orders</th><th className="r">Spent</th><th>Last order</th></tr></thead>
+          <tbody>
+            {rows.map((c) => (
+              <tr key={c.id}>
+                <td><b>{c.name}</b></td><td>{c.phone}</td><td>{c.email}</td><td>{c.gstin || "-"}</td>
+                <td>{fmtDate(c.created_at, false)}</td><td className="r">{c.orders}</td>
+                <td className="r">{rs(c.spent)}</td><td>{fmtDate(c.last_order, false) || "-"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <p className="adm-muted small">Spent leaves out cancelled orders.</p>
+    </>
+  );
+}

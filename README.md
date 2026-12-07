@@ -1,0 +1,95 @@
+# Gujarat Sales: online shop
+
+New website and shop for Gujarat Sales, Surat (epoxy resin and resin-art glitters). Replaces the old site at gujaratsales.com.
+
+- `frontend/`: Next.js (React). The customer shop renders on the server so search engines see full pages. The admin panel is in the same app under `/admin`.
+- `backend/`: FastAPI with SQLAlchemy and PostgreSQL 16.
+- Payments: Razorpay (test mode first). Images: Google Cloud Storage or Cloudinary. Shipping: Shiprocket later. None of these are wired in yet.
+
+## What works now
+
+- Catalogue API: `GET /api/categories`, `GET /api/products` (`?category=slug`, `?featured=true`, `?q=text`), `GET /api/products/{slug}`, `GET /api/health`.
+- Shop pages: home (categories and popular products), product list with category filter and search, product page with pack sizes, colours, MRP and offer price, Add to cart, and an "Order on WhatsApp" button.
+- Cart (`/cart`): change quantity, remove, delivery charge, "you save" on MRP, and a hint for free delivery. The cart is kept on the server for 60 days and found by a browser cookie, so no sign-in is needed. Items that went out of stock or off sale are marked and block checkout.
+- Checkout (`/checkout`): name, mobile, email, address (state list), optional GST number and a note. Payment is **cash on delivery** only for now; "Pay online" shows as coming soon until Razorpay is built. Placing the order checks stock again, takes the stock off, saves the customer and address (found by mobile number), and empties the cart. Order numbers are `GS-000001` onwards.
+- Order placed page (`/order/GS-…?key=…`): only opens with the random key from checkout. The browser remembers the buyer's details for next time.
+- Delivery charge settings in `backend/.env`: `SHIPPING_CHARGE` (default 99), `FREE_SHIPPING_ABOVE` (default 999; 0 = always charge), `COD_ENABLED`. Prices include GST. These defaults are placeholders until the client decides.
+- Cancelling an order in the admin puts its stock back (changing it back from cancelled takes the stock off again).
+- Data model for categories, products, variants (size / colour, MRP, offer price, stock), images, customers, addresses, cart, orders and admin users. Tables are created on start.
+- Admin panel at http://localhost:3000/admin:
+  - Sign in. The first admin is made on start from `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `backend/.env` when no admin exists yet.
+  - Dashboard: sales today and this month (paid orders), orders today, orders to send, recent orders, low stock (5 or less).
+  - Products: list with search (name or SKU), category and status filters; add, edit and delete. Each product has options (SKU, pack size, colour, MRP, offer price, stock, weight), on sale / popular switches, HSN and GST, search-engine title and description, and photos as image links.
+  - Categories: add, edit, hide, delete (only when empty).
+  - Orders: list with search, status and date filters; order page with items, totals, delivery address, and status, payment, courier, tracking number and note to update.
+  - Customers: list with order count and amount spent.
+- Not built yet: online payment (Razorpay), order messages to the customer and to the shop (email / SMS / WhatsApp), customer sign-in and order history.
+- Not in the admin yet: photo upload (needs Cloudinary or Google Cloud Storage), more admin users and roles, coupons, invoices, reports.
+
+## Run on Windows (first time)
+
+Needs Python 3.10+, Node 20+ and PostgreSQL 16.
+
+1. Create the database (PowerShell; asks for the postgres password):
+
+   ```powershell
+   & "C:\Program Files\PostgreSQL\16\bin\createdb.exe" -U postgres -h localhost gujaratsales
+   ```
+
+2. Backend:
+
+   ```powershell
+   cd D:\Project\gs\backend
+   python -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   copy .env.example .env      # then set DATABASE_URL, SECRET_KEY, ADMIN_EMAIL and ADMIN_PASSWORD
+   .\.venv\Scripts\python.exe -m app.seed
+   .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8200
+   ```
+
+   API docs: http://127.0.0.1:8200/docs
+
+3. Frontend (second window):
+
+   ```powershell
+   cd D:\Project\gs\frontend
+   npm install
+   npm run dev
+   ```
+
+   Shop: http://localhost:3000
+
+Port 8200 is used because the DialDesk CRM uses 8000 and the oyo-weddingz project uses 8100. If the backend runs elsewhere, set `API_URL` in `frontend/.env.local`.
+
+## Run again later
+
+```powershell
+cd D:\Project\gs\backend; .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8200
+```
+
+```powershell
+cd D:\Project\gs\frontend; npm run dev
+```
+
+## Sample data
+
+`python -m app.seed` adds 3 categories, 6 sample products, and one sample customer with two sample orders (`GS-SAMPLE-1`, `GS-SAMPLE-2`) to try the admin screens. Prices and texts are placeholders, not the client's real catalogue. It is safe to run again (existing rows are skipped). Delete the sample orders before go-live.
+
+## Server
+
+The demo runs on the client's Hostinger VPS (Ubuntu, nginx) on a subdomain, beside the old gujaratsales.com. The code is in `/opt/gs-shop`. Two systemd services run it: `gs-shop-api` (uvicorn, `127.0.0.1:8101`) and `gs-shop-web` (Next.js, `127.0.0.1:3101`). The database and its user are both `gs_shop`. Node is a separate copy in `/opt/gs-shop-node`, so the old site's Node is not touched.
+
+- First time: `sudo bash /opt/gs-shop/deploy/setup.sh demo.gujaratsales.com`, then `sudo certbot --nginx -d demo.gujaratsales.com`.
+- After each push: `sudo bash /opt/gs-shop/deploy/update.sh`.
+- Logs: `sudo journalctl -u gs-shop-api -n 60 --no-pager` (or `gs-shop-web`).
+- `deploy/products.sql` is a copy of the catalogue (no customers or orders). Setup loads it only into an empty database.
+- At go-live, remove the `X-Robots-Tag` line from `/etc/nginx/sites-available/gs-shop` so Google can list the site.
+
+## Open questions for the client
+
+- Full shop with online payment, or a catalogue with WhatsApp enquiry (or both)? Cart and cash-on-delivery checkout are built.
+- Delivery charge and free-delivery amount (placeholders: ₹99, free from ₹999). Cash on delivery for all pincodes, or with a limit?
+- Admin panel: the base is built (products, categories, orders, customers). Do they also need staff logins with roles, coupons, GST invoices, reports?
+- Payment gateway (Razorpay assumed) and courier (Shiprocket assumed); cash on delivery?
+- Move the old site's products across, and the old product names and URLs?
+- Bulk / dealer pricing and enquiry form, About page, blog.

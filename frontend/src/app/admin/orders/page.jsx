@@ -1,0 +1,67 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { adminApi, fmtDate, rs, STATUS_LABEL } from "@/lib/adminApi";
+
+export default function OrdersAdmin() {
+  const [data, setData] = useState(null);
+  const [status, setStatus] = useState("");
+  const [q, setQ] = useState("");
+  const [days, setDays] = useState("");
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    const p = new URLSearchParams();
+    if (status) p.set("status", status);
+    if (q) p.set("q", q);
+    if (days) p.set("days", days);
+    const t = setTimeout(() => adminApi(`/orders?${p}`).then(setData).catch((e) => setErr(e.message)), 200);
+    return () => clearTimeout(t);
+  }, [status, q, days]);
+
+  const orders = data?.orders;
+  const total = orders?.reduce((s, o) => s + Number(o.total), 0) ?? 0;
+
+  return (
+    <>
+      <div className="page-head"><h1>Orders {orders && <small>({orders.length})</small>}</h1></div>
+      <div className="bar">
+        <input placeholder="Order no, name or phone" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <option value="">All statuses</option>
+          {(data?.statuses || []).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+        </select>
+        <select value={days} onChange={(e) => setDays(e.target.value)}>
+          <option value="">Any date</option>
+          <option value="1">Today and yesterday</option>
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+        </select>
+        {orders && orders.length > 0 && <span className="adm-muted">Total {rs(total)}</span>}
+      </div>
+      {err && <div className="adm-err">{err}</div>}
+      {!orders ? <p className="adm-muted">Loading…</p> : orders.length === 0 ? <p className="adm-muted">No orders found.</p> : (
+        <table className="tbl panel">
+          <thead>
+            <tr><th>Order</th><th>Date</th><th>Customer</th><th>Phone</th><th>City</th><th>Status</th><th>Payment</th><th className="r">Total</th></tr>
+          </thead>
+          <tbody>
+            {orders.map((o) => (
+              <tr key={o.id}>
+                <td><Link href={`/admin/orders/${o.id}`}><b>{o.number}</b></Link></td>
+                <td>{fmtDate(o.created_at)}</td>
+                <td>{o.name}</td>
+                <td>{o.phone}</td>
+                <td>{o.city}</td>
+                <td><span className={`tag t-${o.status}`}>{STATUS_LABEL[o.status]}</span></td>
+                <td><span className={`tag p-${o.payment_status}`}>{STATUS_LABEL[o.payment_status]}</span></td>
+                <td className="r">{rs(o.total)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
+  );
+}
