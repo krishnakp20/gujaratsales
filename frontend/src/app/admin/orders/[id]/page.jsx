@@ -39,13 +39,13 @@ export default function OrderDetail({ params }) {
       <div className="form-grid">
         <section className="panel">
           <h2>Items</h2>
-          <table className="tbl">
+          <table className="tbl cards">
             <thead><tr><th>Product</th><th>Option</th><th>SKU</th><th className="r">Price</th><th className="r">Qty</th><th className="r">Amount</th></tr></thead>
             <tbody>
               {o.items.map((i, n) => (
                 <tr key={n}>
-                  <td>{i.product_name}</td><td>{i.variant_label}</td><td className="adm-muted">{i.sku}</td>
-                  <td className="r">{rs(i.price)}</td><td className="r">{i.quantity}</td><td className="r">{rs(i.line_total)}</td>
+                  <td className="full">{i.product_name}</td><td>{i.variant_label}</td><td className="adm-muted">{i.sku}</td>
+                  <td className="r">{rs(i.price)}</td><td className="r" data-l="Qty">{i.quantity}</td><td className="r end">{rs(i.line_total)}</td>
                 </tr>
               ))}
             </tbody>
@@ -60,7 +60,7 @@ export default function OrderDetail({ params }) {
           <h2 className="mt">Customer and delivery</h2>
           <dl className="kv">
             <dt>Name</dt><dd>{o.name}</dd>
-            <dt>Phone</dt><dd>{o.phone}</dd>
+            <dt>Phone</dt><dd><a href={`tel:${o.phone}`}>{o.phone}</a></dd>
             <dt>Email</dt><dd>{o.email || "-"}</dd>
             <dt>Address</dt><dd>{o.address || "-"}</dd>
             {o.gstin && <><dt>GSTIN</dt><dd>{o.gstin}</dd></>}

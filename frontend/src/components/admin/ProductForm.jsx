@@ -123,22 +123,22 @@ export default function ProductForm({ id }) {
           <h2>Options and prices <small>(pack size and/or colour; each option is bought separately)</small></h2>
           <button type="button" className="abtn abtn-line sm" onClick={() => set("variants", [...f.variants, { ...NEW_VARIANT }])}>+ Add option</button>
         </div>
-        <table className="tbl edit">
+        <table className="tbl edit cards">
           <thead>
             <tr><th>SKU *</th><th>Pack size</th><th>Colour</th><th className="r">MRP ₹ *</th><th className="r">Offer price ₹ *</th><th className="r">Off</th><th className="r">Stock</th><th className="r">Weight g</th><th>On sale</th><th></th></tr>
           </thead>
           <tbody>
             {f.variants.map((v, i) => (
               <tr key={v.id ?? `n${i}`}>
-                <td><input value={v.sku} onChange={(e) => setVar(i, "sku", e.target.value)} required /></td>
-                <td><input value={v.size || ""} onChange={(e) => setVar(i, "size", e.target.value)} placeholder="e.g. 1.5 kg" /></td>
-                <td><input value={v.colour || ""} onChange={(e) => setVar(i, "colour", e.target.value)} placeholder="optional" /></td>
-                <td><input className="r" type="number" step="0.01" min="0" value={v.mrp} onChange={(e) => setVar(i, "mrp", e.target.value)} required /></td>
-                <td><input className="r" type="number" step="0.01" min="0" value={v.price} onChange={(e) => setVar(i, "price", e.target.value)} required /></td>
-                <td className="r adm-muted">{off(v)}</td>
-                <td><input className="r" type="number" value={v.stock} onChange={(e) => setVar(i, "stock", e.target.value)} /></td>
-                <td><input className="r" type="number" min="0" value={v.weight_grams} onChange={(e) => setVar(i, "weight_grams", e.target.value)} /></td>
-                <td className="c"><input type="checkbox" checked={v.is_active} onChange={(e) => setVar(i, "is_active", e.target.checked)} /></td>
+                <td data-l="SKU *"><input value={v.sku} onChange={(e) => setVar(i, "sku", e.target.value)} required /></td>
+                <td data-l="Pack size"><input value={v.size || ""} onChange={(e) => setVar(i, "size", e.target.value)} placeholder="e.g. 1.5 kg" /></td>
+                <td data-l="Colour"><input value={v.colour || ""} onChange={(e) => setVar(i, "colour", e.target.value)} placeholder="optional" /></td>
+                <td data-l="MRP ₹ *"><input className="r" type="number" step="0.01" min="0" value={v.mrp} onChange={(e) => setVar(i, "mrp", e.target.value)} required /></td>
+                <td data-l="Offer price ₹ *"><input className="r" type="number" step="0.01" min="0" value={v.price} onChange={(e) => setVar(i, "price", e.target.value)} required /></td>
+                <td className="r adm-muted" data-l="Off">{off(v)}</td>
+                <td data-l="Stock"><input className="r" type="number" value={v.stock} onChange={(e) => setVar(i, "stock", e.target.value)} /></td>
+                <td data-l="Weight g"><input className="r" type="number" min="0" value={v.weight_grams} onChange={(e) => setVar(i, "weight_grams", e.target.value)} /></td>
+                <td className="c" data-l="On sale"><input type="checkbox" checked={v.is_active} onChange={(e) => setVar(i, "is_active", e.target.checked)} /></td>
                 <td><button type="button" className="x" title="Remove option" onClick={() => set("variants", f.variants.filter((_, j) => j !== i))}>×</button></td>
               </tr>
             ))}

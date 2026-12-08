@@ -42,7 +42,7 @@ export default function OrdersAdmin() {
       </div>
       {err && <div className="adm-err">{err}</div>}
       {!orders ? <p className="adm-muted">Loading…</p> : orders.length === 0 ? <p className="adm-muted">No orders found.</p> : (
-        <table className="tbl panel">
+        <table className="tbl panel cards">
           <thead>
             <tr><th>Order</th><th>Date</th><th>Customer</th><th>Phone</th><th>City</th><th>Status</th><th>Payment</th><th className="r">Total</th></tr>
           </thead>

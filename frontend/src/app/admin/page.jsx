@@ -36,7 +36,7 @@ export default function Dashboard() {
         <section className="panel">
           <div className="panel-head"><h2>Recent orders</h2><Link href="/admin/orders">All orders</Link></div>
           {d.recent_orders.length === 0 ? <p className="adm-muted">No orders yet.</p> : (
-            <table className="tbl">
+            <table className="tbl cards">
               <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Status</th><th className="r">Total</th></tr></thead>
               <tbody>
                 {d.recent_orders.map((o) => (
@@ -45,7 +45,7 @@ export default function Dashboard() {
                     <td>{fmtDate(o.created_at)}</td>
                     <td>{o.name}</td>
                     <td><span className={`tag t-${o.status}`}>{STATUS_LABEL[o.status]}</span></td>
-                    <td className="r">{rs(o.total)}</td>
+                    <td className="r end">{rs(o.total)}</td>
                   </tr>
                 ))}
               </tbody>

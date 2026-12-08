@@ -59,15 +59,15 @@ export default function CategoriesAdmin() {
       )}
 
       {!rows ? <p className="adm-muted">Loading…</p> : (
-        <table className="tbl panel">
+        <table className="tbl panel cards">
           <thead><tr><th>Name</th><th>Web address</th><th className="r">Products</th><th className="r">Sort</th><th>Status</th><th></th></tr></thead>
           <tbody>
             {rows.map((c) => (
               <tr key={c.id}>
-                <td><b>{c.name}</b>{c.description && <div className="adm-muted small">{c.description}</div>}</td>
-                <td className="adm-muted">/products?category={c.slug}</td>
-                <td className="r">{c.product_count}</td>
-                <td className="r">{c.sort_order}</td>
+                <td className="full"><b>{c.name}</b>{c.description && <div className="adm-muted small">{c.description}</div>}</td>
+                <td className="adm-muted m-hide">/products?category={c.slug}</td>
+                <td className="r" data-l="Products">{c.product_count}</td>
+                <td className="r" data-l="Sort">{c.sort_order}</td>
                 <td>{c.is_active ? <span className="tag t-delivered">Shown</span> : <span className="tag t-cancelled">Hidden</span>}</td>
                 <td className="r nowrap">
                   <button className="link" onClick={() => setEdit({ ...c })}>Edit</button>

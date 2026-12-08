@@ -19,14 +19,14 @@ export default function CustomersAdmin() {
       <div className="bar"><input placeholder="Name, phone or email" value={q} onChange={(e) => setQ(e.target.value)} /></div>
       {err && <div className="adm-err">{err}</div>}
       {!rows ? <p className="adm-muted">Loading…</p> : rows.length === 0 ? <p className="adm-muted">No customers yet.</p> : (
-        <table className="tbl panel">
+        <table className="tbl panel cards">
           <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>GSTIN</th><th>Joined</th><th className="r">Orders</th><th className="r">Spent</th><th>Last order</th></tr></thead>
           <tbody>
             {rows.map((c) => (
               <tr key={c.id}>
-                <td><b>{c.name}</b></td><td>{c.phone}</td><td>{c.email}</td><td>{c.gstin || "-"}</td>
-                <td>{fmtDate(c.created_at, false)}</td><td className="r">{c.orders}</td>
-                <td className="r">{rs(c.spent)}</td><td>{fmtDate(c.last_order, false) || "-"}</td>
+                <td><b>{c.name}</b></td><td>{c.phone}</td><td className="full">{c.email}</td><td data-l="GSTIN">{c.gstin || "-"}</td>
+                <td data-l="Joined">{fmtDate(c.created_at, false)}</td><td className="r" data-l="Orders">{c.orders}</td>
+                <td className="r" data-l="Spent">{rs(c.spent)}</td><td className="full" data-l="Last order">{fmtDate(c.last_order, false) || "-"}</td>
               </tr>
             ))}
           </tbody>
