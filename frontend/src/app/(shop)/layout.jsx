@@ -80,6 +80,7 @@ export default async function ShopLayout({ children }) {
         <div className="wrap foot-bottom">
           <span>© {new Date().getFullYear()} {SITE.name}, Surat. All rights reserved.</span>
           <span>Cash on delivery · GST invoice · Made in India</span>
+          <span>Designed and developed by <b>Zaybx</b></span>
         </div>
       </footer>
 
