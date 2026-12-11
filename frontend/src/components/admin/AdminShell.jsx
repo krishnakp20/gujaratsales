@@ -4,13 +4,14 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getSession, signOut } from "@/lib/adminApi";
+import Icon from "@/components/Icon";
 
 const MENU = [
-  ["/admin", "Dashboard", "M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z"],
-  ["/admin/orders", "Orders", "M7 4h10l1 4H6zm-1 4h12v12H6zm3 4h6"],
-  ["/admin/products", "Products", "M12 2 3 7v10l9 5 9-5V7zm0 2.3L18.7 8 12 11.7 5.3 8zM5 9.7l6 3.3v6.6l-6-3.3zm8 9.9V13l6-3.3v6.6z"],
-  ["/admin/categories", "Categories", "M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"],
-  ["/admin/customers", "Customers", "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z"],
+  ["/admin", "Dashboard", "home"],
+  ["/admin/orders", "Orders", "bag"],
+  ["/admin/products", "Products", "box"],
+  ["/admin/categories", "Categories", "grid"],
+  ["/admin/customers", "Customers", "users"],
 ];
 
 export default function AdminShell({ children }) {
@@ -28,29 +29,32 @@ export default function AdminShell({ children }) {
   }, [path, isLogin, router]);
 
   if (isLogin) return <div className="adm adm-login-wrap">{children}</div>;
-  if (!ready) return <div className="adm adm-loading">Loading…</div>;
+  if (!ready) return <div className="adm adm-loading"><span className="spin dark" /></div>;
 
   const active = (href) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
+  const here = MENU.find(([href]) => active(href));
 
   return (
     <div className="adm">
       <aside className="adm-side">
-        <Link href="/admin" className="adm-brand"><span className="adm-chip"><img src="/logo.svg" alt="" /></span> Admin</Link>
+        <Link href="/admin" className="adm-brand"><span className="adm-chip"><img src="/logo.png" alt="" /></span><span>Gujarat Sales<small>Admin</small></span></Link>
+        <span className="adm-menu-label">Menu</span>
         <nav>
           {MENU.map(([href, label, icon]) => (
             <Link key={href} href={href} className={active(href) ? "on" : ""}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>{label}
+              <Icon name={icon} /><span>{label}</span>
             </Link>
           ))}
         </nav>
-        <a href="/" target="_blank" rel="noopener" className="adm-view">View shop ↗</a>
+        <a href="/" target="_blank" rel="noopener" className="adm-view"><Icon name="external" /><span>View shop</span></a>
       </aside>
       <div className="adm-main">
         <header className="adm-top">
-          <span />
+          <span className="adm-where">{here ? here[1] : "Admin"}</span>
           <div className="adm-user">
-            <span>{me?.name}</span>
-            <button type="button" onClick={signOut}>Sign out</button>
+            <span className="adm-avatar" aria-hidden="true">{(me?.name || "A").trim().charAt(0).toUpperCase()}</span>
+            <span className="adm-name">{me?.name}</span>
+            <button type="button" onClick={signOut}><Icon name="logout" /> Sign out</button>
           </div>
         </header>
         <div className="adm-body">{children}</div>

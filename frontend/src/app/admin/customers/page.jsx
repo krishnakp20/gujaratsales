@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { adminApi, fmtDate, rs } from "@/lib/adminApi";
+import { Loading, Empty } from "@/components/admin/AdminUI";
 
 export default function CustomersAdmin() {
   const [rows, setRows] = useState(null);
@@ -18,7 +19,7 @@ export default function CustomersAdmin() {
       <div className="page-head"><h1>Customers {rows && <small>({rows.length})</small>}</h1></div>
       <div className="bar"><input placeholder="Name, phone or email" value={q} onChange={(e) => setQ(e.target.value)} /></div>
       {err && <div className="adm-err">{err}</div>}
-      {!rows ? <p className="adm-muted">Loading…</p> : rows.length === 0 ? <p className="adm-muted">No customers yet.</p> : (
+      {!rows ? <Loading /> : rows.length === 0 ? <Empty icon="users">No customers yet.</Empty> : (
         <table className="tbl panel cards">
           <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>GSTIN</th><th>Joined</th><th className="r">Orders</th><th className="r">Spent</th><th>Last order</th></tr></thead>
           <tbody>

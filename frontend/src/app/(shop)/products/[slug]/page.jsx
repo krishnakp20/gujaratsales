@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import VariantPicker from "@/components/VariantPicker";
 import ProductCard from "@/components/ProductCard";
 import Gallery from "@/components/Gallery";
+import Icon from "@/components/Icon";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -16,10 +17,10 @@ export async function generateMetadata({ params }) {
 }
 
 const PERKS = [
-  ["Direct from manufacturer", "Fresh stock from our Surat unit"],
-  ["Cash on delivery", "Pay when the parcel arrives"],
-  ["GST invoice", "Add your GST number at checkout"],
-  ["Safe packing", "Sealed and packed with care"],
+  ["factory", "Direct from manufacturer", "Fresh stock from our Surat unit"],
+  ["wallet", "Cash on delivery", "Pay when the parcel arrives"],
+  ["receipt", "GST invoice", "Add your GST number at checkout"],
+  ["box", "Safe packing", "Sealed and packed with care"],
 ];
 
 export default async function ProductPage({ params }) {
@@ -50,7 +51,7 @@ export default async function ProductPage({ params }) {
             {p.short_description && <p className="lead">{p.short_description}</p>}
             <VariantPicker productName={p.name} variants={p.variants} />
             <ul className="perks">
-              {PERKS.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}
+              {PERKS.map(([ic, t, d]) => <li key={t}><Icon name={ic} /><b>{t}</b><span>{d}</span></li>)}
             </ul>
           </div>
         </div>

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { rupees } from "@/lib/api";
 import { cartApi } from "@/lib/cart";
 import { Summary } from "@/components/CartView";
+import Icon from "@/components/Icon";
 
 const SAVED = "gs_checkout";
 const EMPTY = { name: "", phone: "", email: "", line1: "", line2: "", city: "", state: "Gujarat", pincode: "", gstin: "", note: "" };
@@ -47,10 +48,16 @@ export default function CheckoutForm() {
     }
   }
 
-  if (!cart) return err ? <div className="form-err">{err}</div> : <p className="muted">Loading…</p>;
+  if (!cart) return err ? <div className="form-err">{err}</div> : (
+    <div className="cart-grid" aria-busy="true">
+      <div>{[0, 1, 2].map((n) => <div key={n} className="co-box"><span className="skel" style={{ width: "35%", height: 20 }} /><span className="skel" style={{ height: 42 }} /><span className="skel" style={{ height: 42 }} /></div>)}</div>
+      <div className="sum"><span className="skel" style={{ width: "50%", height: 20 }} /><span className="skel" /><span className="skel" /></div>
+    </div>
+  );
   if (cart.items.length === 0) {
     return (
       <div className="empty">
+        <span className="empty-ic"><Icon name="cart" /></span>
         <h2>Your cart is empty</h2>
         <Link href="/products" className="btn">Browse products</Link>
       </div>
@@ -113,9 +120,9 @@ export default function CheckoutForm() {
             <li key={i.variant_id}><span>{i.product_name} <small>{i.option} × {i.quantity}</small></span><b>{rupees(i.line_total)}</b></li>
           ))}
         </ul>
-        <button className="btn btn-full" disabled={busy || !cod || !cart.can_checkout}>{busy ? "Placing order…" : `Place order · ${rupees(cart.total)}`}</button>
+        <button className="btn btn-full" disabled={busy || !cod || !cart.can_checkout}>{busy ? <><span className="spin" /> Placing order…</> : <><Icon name="lock" /> Place order · {rupees(cart.total)}</>}</button>
         {!cart.can_checkout && <div className="hint">Some items need attention. <Link href="/cart">Go back to the cart</Link>.</div>}
-        <Link href="/cart" className="back-link">← Back to cart</Link>
+        <Link href="/cart" className="back-link"><Icon name="back" /> Back to cart</Link>
       </Summary>
     </form>
   );

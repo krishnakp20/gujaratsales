@@ -5,6 +5,7 @@ import { useState } from "react";
 import { rupees } from "@/lib/api";
 import { cartApi } from "@/lib/cart";
 import { whatsappLink } from "@/lib/site";
+import Icon from "@/components/Icon";
 
 function label(v) {
   return [v.size, v.colour].filter(Boolean).join(" · ") || v.sku;
@@ -59,13 +60,13 @@ export default function VariantPicker({ productName, variants }) {
           <button type="button" onClick={() => setQty(qty + 1)} aria-label="More">+</button>
         </div>
         <button type="button" className="btn btn-big" disabled={busy || !v.in_stock} onClick={add}>
-          {busy ? "Adding…" : v.in_stock ? "Add to cart" : "Out of stock"}
+          {busy ? <><span className="spin" /> Adding…</> : v.in_stock ? <><Icon name="cart" /> Add to cart</> : "Out of stock"}
         </button>
       </div>
-      {added && <div className="added"><span>✓ {added}</span><Link href="/cart" className="btn btn-sm">View cart</Link></div>}
+      {added && <div className="added"><span><Icon name="check" /> {added}</span><Link href="/cart" className="btn btn-sm">View cart</Link></div>}
       {err && <div className="form-err">{err}</div>}
       <a className="btn btn-wa" href={whatsappLink(msg)} target="_blank" rel="noopener">Order on WhatsApp</a>
-      <div className="stock">{v.in_stock ? "✓ In stock, ready to ship" : "Out of stock"}</div>
+      <div className={`stock${v.in_stock ? "" : " no"}`}><i />{v.in_stock ? "In stock, ready to ship" : "Out of stock"}</div>
     </div>
   );
 }

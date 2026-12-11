@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { adminApi, rs } from "@/lib/adminApi";
+import { Loading, Empty } from "@/components/admin/AdminUI";
 
 export default function ProductsAdmin() {
   const [rows, setRows] = useState(null);
@@ -41,7 +42,7 @@ export default function ProductsAdmin() {
         </select>
       </div>
       {err && <div className="adm-err">{err}</div>}
-      {!rows ? <p className="adm-muted">Loading…</p> : rows.length === 0 ? <p className="adm-muted">No products found.</p> : (
+      {!rows ? <Loading /> : rows.length === 0 ? <Empty icon="box">No products found.</Empty> : (
         <table className="tbl panel cards">
           <thead>
             <tr><th></th><th>Name</th><th>Category</th><th className="r">Options</th><th className="r">Price</th><th className="r">Stock</th><th>Status</th></tr>

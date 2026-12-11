@@ -4,6 +4,7 @@ import CartLink from "@/components/CartLink";
 import MainNav from "@/components/MainNav";
 import Reveal from "@/components/Reveal";
 import Socials from "@/components/Socials";
+import Icon from "@/components/Icon";
 import { api } from "@/lib/api";
 import { POLICY_LINKS } from "@/lib/policies";
 import { SITE, whatsappLink } from "@/lib/site";
@@ -14,11 +15,10 @@ export default async function ShopLayout({ children }) {
     <>
       <div className="strip">
         <div className="wrap strip-in">
-          <span>✦ Resin manufacturer in Surat, now online · Cash on delivery available</span>
+          <span className="strip-msg"><Icon name="sparkle" /> Resin manufacturer in Surat since 2006 · Cash on delivery across India</span>
           <span>
-            <a href={SITE.phoneLink}>{SITE.phone}</a>
-            <span className="dot">·</span>
-            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            <a href={SITE.phoneLink}><Icon name="phone" />{SITE.phone}</a>
+            <a href={`mailto:${SITE.email}`}><Icon name="mail" />{SITE.email}</a>
           </span>
         </div>
       </div>
@@ -28,7 +28,7 @@ export default async function ShopLayout({ children }) {
           <Logo />
           <MainNav categories={categories} />
           <form action="/products" className="search">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <Icon name="search" />
             <input name="q" placeholder="Search resin, glitter…" aria-label="Search products" />
           </form>
           <CartLink />
@@ -71,10 +71,10 @@ export default async function ShopLayout({ children }) {
           </div>
           <div>
             <h4>Contact</h4>
-            <a href={SITE.phoneLink}>{SITE.phone}</a>
-            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-            <a href={SITE.map} target="_blank" rel="noopener" className="addr-link">{SITE.address}</a>
-            <span>GST: {SITE.gst}</span>
+            <a href={SITE.phoneLink} className="foot-ic"><Icon name="phone" />{SITE.phone}</a>
+            <a href={`mailto:${SITE.email}`} className="foot-ic"><Icon name="mail" />{SITE.email}</a>
+            <a href={SITE.map} target="_blank" rel="noopener" className="foot-ic addr-link"><Icon name="pin" />{SITE.address}</a>
+            <span className="foot-ic"><Icon name="receipt" />GST: {SITE.gst}</span>
           </div>
         </div>
         <div className="wrap foot-bottom">

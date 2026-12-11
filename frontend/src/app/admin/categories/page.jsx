@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { adminApi } from "@/lib/adminApi";
+import { Loading, Empty } from "@/components/admin/AdminUI";
 
 const BLANK = { name: "", slug: "", description: "", image_url: "", sort_order: 0, is_active: true };
 
@@ -58,7 +59,7 @@ export default function CategoriesAdmin() {
         </form>
       )}
 
-      {!rows ? <p className="adm-muted">Loading…</p> : (
+      {!rows ? <Loading rows={4} /> : (
         <table className="tbl panel cards">
           <thead><tr><th>Name</th><th>Web address</th><th className="r">Products</th><th className="r">Sort</th><th>Status</th><th></th></tr></thead>
           <tbody>

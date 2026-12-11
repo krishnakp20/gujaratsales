@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { adminApi } from "@/lib/adminApi";
+import { Loading, Empty } from "@/components/admin/AdminUI";
 
 const EMPTY = {
   name: "", slug: "", category_id: "", short_description: "", description: "",
@@ -30,7 +31,7 @@ export default function ProductForm({ id }) {
     })).catch((e) => setErr(e.message));
   }, [id]);
 
-  if (!f) return err ? <div className="adm-err">{err}</div> : <p className="adm-muted">Loading…</p>;
+  if (!f) return err ? <div className="adm-err">{err}</div> : <Loading rows={6} />;
 
   const set = (k, v) => setF({ ...f, [k]: v });
   const setVar = (i, k, v) => set("variants", f.variants.map((x, j) => (j === i ? { ...x, [k]: v } : x)));

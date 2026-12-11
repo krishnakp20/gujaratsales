@@ -35,7 +35,7 @@ export function categoryPhoto(c) {
 }
 
 export function artFor(slug) {
-  return ART[slug] || "linear-gradient(135deg,#e7f6ec,#9ad5ad 60%,#1b7d3c)";
+  return ART[slug] || "linear-gradient(135deg,#eff6fd,#9cc6ee 60%,#0265be)";
 }
 
 // Home page photo row, as on the current gujaratsales.com (middle one is the tallest).

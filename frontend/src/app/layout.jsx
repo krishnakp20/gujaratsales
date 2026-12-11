@@ -1,7 +1,7 @@
-import { Poppins, Inter } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import "./globals.css";
 
-const heading = Poppins({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-head" });
+const heading = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-head" });
 const body = Inter({ subsets: ["latin"], variable: "--font-body" });
 
 export const metadata = {

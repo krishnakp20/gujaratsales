@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { api, rupees } from "@/lib/api";
 import { SITE, whatsappLink } from "@/lib/site";
+import Icon from "@/components/Icon";
 
 export const metadata = { title: "Order placed", robots: { index: false } };
 
@@ -16,7 +17,7 @@ export default async function OrderPlaced({ params, searchParams }) {
   return (
     <div className="wrap section narrow">
       <div className="done">
-        <div className="done-tick">✓</div>
+        <div className="done-tick"><Icon name="check" /></div>
         <h1>Thank you, your order is placed</h1>
         <p className="muted">Order number <b className="ink">{o.number}</b> · {when}</p>
         <p>We will call you on <b>{o.phone}</b> to confirm, then pack and send it.

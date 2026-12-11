@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { rupees } from "@/lib/api";
 import { cartApi } from "@/lib/cart";
 import { artFor } from "@/lib/site";
+import Icon from "@/components/Icon";
 
 export function Summary({ cart, children }) {
   const short = Number(cart.free_shipping_above) - Number(cart.subtotal);
@@ -21,6 +22,7 @@ export function Summary({ cart, children }) {
       {Number(cart.shipping_charge) > 0 && short > 0 && Number(cart.free_shipping_above) > 0 &&
         <div className="hint">Add {rupees(short)} more for free delivery.</div>}
       {children}
+      <div className="sum-safe"><Icon name="shield" /> We call to confirm every order before sending.</div>
     </aside>
   );
 }
@@ -40,11 +42,17 @@ export default function CartView() {
     finally { setBusy(null); }
   }
 
-  if (!cart) return err ? <div className="form-err">{err}</div> : <p className="muted">Loading your cart…</p>;
+  if (!cart) return err ? <div className="form-err">{err}</div> : (
+    <div className="cart-grid" aria-busy="true">
+      <div className="lines">{[0, 1].map((n) => <div key={n} className="line"><span className="skel sq" /><span><span className="skel" style={{ width: "60%" }} /><span className="skel" style={{ width: "30%" }} /></span></div>)}</div>
+      <div className="sum"><span className="skel" style={{ width: "50%", height: 20 }} /><span className="skel" /><span className="skel" /><span className="skel" style={{ height: 46, marginTop: 16 }} /></div>
+    </div>
+  );
 
   if (cart.items.length === 0) {
     return (
       <div className="empty">
+        <span className="empty-ic"><Icon name="cart" /></span>
         <h2>Your cart is empty</h2>
         <p className="muted">Pick a resin or glitter to get started.</p>
         <Link href="/products" className="btn">Browse products</Link>
@@ -85,12 +93,12 @@ export default function CartView() {
             </li>
           ))}
         </ul>
-        <Link href="/products" className="back-link">← Continue shopping</Link>
+        <Link href="/products" className="back-link"><Icon name="back" /> Continue shopping</Link>
       </div>
 
       <Summary cart={cart}>
         {cart.can_checkout
-          ? <Link href="/checkout" className="btn btn-full">Checkout</Link>
+          ? <Link href="/checkout" className="btn btn-full">Checkout <Icon name="arrow" /></Link>
           : <button className="btn btn-full" disabled>Checkout</button>}
         {!cart.can_checkout && <div className="hint">Please fix the items marked in red first.</div>}
       </Summary>

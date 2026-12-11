@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { adminApi, fmtDate, rs, STATUS_LABEL } from "@/lib/adminApi";
+import { Loading, Empty } from "@/components/admin/AdminUI";
 
 export default function OrderDetail({ params }) {
   const { id } = use(params);
@@ -24,7 +25,7 @@ export default function OrderDetail({ params }) {
     catch (ex) { setErr(ex.message); }
   }
 
-  if (!o) return err ? <div className="adm-err">{err}</div> : <p className="adm-muted">Loading…</p>;
+  if (!o) return err ? <div className="adm-err">{err}</div> : <Loading rows={6} />;
   const set = (k, v) => setF({ ...f, [k]: v });
 
   return (

@@ -3,17 +3,12 @@ import { api } from "@/lib/api";
 import { HERO_PHOTOS, SITE, artFor, categoryPhoto, whatsappLink } from "@/lib/site";
 import ProductCard from "@/components/ProductCard";
 import Socials from "@/components/Socials";
+import Icon from "@/components/Icon";
 
-const ICON = {
-  factory: "M3 21V10l6 4V10l6 4V6l6-3v18H3Zm4-4h2m4 0h2m4 0h0",
-  network: "M12 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM5 15a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm14 0a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM12 9v3m0 0-5.5 3.5M12 12l5.5 3.5",
-  pay: "M3 7h18v12H3zM3 11h18M7 15h3",
-  truck: "M2 6h12v10H2zM14 10h4l4 4v2h-8M6 19a2 2 0 1 1 0-.01M18 19a2 2 0 1 1 0-.01",
-};
 const POINTS = [
   ["factory", "Direct from manufacturer", "Made in our Surat unit, no middlemen."],
   ["network", "Large distribution network", "For artists, makers and shops."],
-  ["pay", "Easy payment modes", "Cash on delivery, online payment soon."],
+  ["wallet", "Easy payment modes", "Cash on delivery, online payment soon."],
   ["truck", "On-time delivery", "Packed with care, sent on time."],
 ];
 const STEPS = [
@@ -21,7 +16,7 @@ const STEPS = [
   ["Place the order", "Enter your address. Pay cash when the parcel arrives."],
   ["We pack and send", "We call to confirm, pack it safely and send it to your door."],
 ];
-const Svg = ({ d }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
+const TRUST = ["Since 2006", "Made in Surat", "Cash on delivery", "GST invoice"];
 
 export default async function Home() {
   const [categories, featured] = await Promise.all([
@@ -49,15 +44,18 @@ export default async function Home() {
           ))}
         </div>
         <div className="hero-btns">
-          <Link href="/products" className="btn btn-big-pill btn-glow">Click here to explore products</Link>
+          <Link href="/products" className="btn btn-big-pill btn-glow">Explore products <Icon name="arrow" /></Link>
           <a href={whatsappLink("Hello Gujarat Sales!")} className="btn btn-line btn-big-pill" target="_blank" rel="noopener">Contact on WhatsApp</a>
         </div>
+        <ul className="hero-trust">
+          {TRUST.map((t) => <li key={t}><Icon name="check" />{t}</li>)}
+        </ul>
       </section>
 
       <section className="wrap points">
         {POINTS.map(([ic, t, d], i) => (
           <div key={t} className="point reveal" style={{ "--rd": `${i * 80}ms` }}>
-            <span className="point-ic"><Svg d={ICON[ic]} /></span>
+            <span className="point-ic"><Icon name={ic} /></span>
             <div><b>{t}</b><span>{d}</span></div>
           </div>
         ))}
@@ -67,7 +65,7 @@ export default async function Home() {
         <div className="sec-title reveal">
           <span className="eyebrow">Categories</span>
           <h2>Shop by category</h2>
-          <Link href="/products" className="sec-link">View all products →</Link>
+          <Link href="/products" className="sec-link">View all products <Icon name="arrow" /></Link>
         </div>
         <div className="cats">
           {categories.map((c, i) => {
@@ -79,7 +77,7 @@ export default async function Home() {
                   <span className="cat-count">{c.product_count} {c.product_count === 1 ? "product" : "products"}</span>
                   <b>{c.name}</b>
                   {c.description && <small>{c.description}</small>}
-                  <span className="cat-go">Shop now <i>→</i></span>
+                  <span className="cat-go">Shop now <Icon name="arrow" /></span>
                 </div>
               </Link>
             );
@@ -91,7 +89,7 @@ export default async function Home() {
         <div className="sec-title reveal">
           <span className="eyebrow">Best sellers</span>
           <h2>Popular products</h2>
-          <Link href="/products" className="sec-link">View all products →</Link>
+          <Link href="/products" className="sec-link">View all products <Icon name="arrow" /></Link>
         </div>
         <div className="grid">
           {featured.map((p, i) => <ProductCard key={p.id} p={p} i={i} />)}
@@ -103,6 +101,7 @@ export default async function Home() {
           <div className="steps-head">
             <span className="eyebrow">How to order</span>
             <h2>Order in 3 easy steps</h2>
+            <p>No sign-up needed. We confirm every order by phone.</p>
           </div>
           <ol>
             {STEPS.map(([t, d], i) => (

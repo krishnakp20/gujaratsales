@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { adminApi, fmtDate, rs, STATUS_LABEL } from "@/lib/adminApi";
+import { Loading, Empty } from "@/components/admin/AdminUI";
 
 export default function OrdersAdmin() {
   const [data, setData] = useState(null);
@@ -38,10 +39,10 @@ export default function OrdersAdmin() {
           <option value="7">Last 7 days</option>
           <option value="30">Last 30 days</option>
         </select>
-        {orders && orders.length > 0 && <span className="adm-muted">Total {rs(total)}</span>}
+        {orders && orders.length > 0 && <span className="bar-sum">Total <b>{rs(total)}</b></span>}
       </div>
       {err && <div className="adm-err">{err}</div>}
-      {!orders ? <p className="adm-muted">Loading…</p> : orders.length === 0 ? <p className="adm-muted">No orders found.</p> : (
+      {!orders ? <Loading /> : orders.length === 0 ? <Empty icon="bag">No orders found.</Empty> : (
         <table className="tbl panel cards">
           <thead>
             <tr><th>Order</th><th>Date</th><th>Customer</th><th>Phone</th><th>City</th><th>Status</th><th>Payment</th><th className="r">Total</th></tr>
