@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { api } from "@/lib/api";
-import { HERO_PHOTOS, SITE, artFor, categoryPhoto, whatsappLink } from "@/lib/site";
+import { HERO_PHOTOS, SITE, artFor, categoryPhoto, sizedSet, whatsappLink } from "@/lib/site";
 import ProductCard from "@/components/ProductCard";
 import Socials from "@/components/Socials";
 import Icon from "@/components/Icon";
@@ -37,7 +37,8 @@ export default async function Home() {
             <Link key={i} href={ph.href} className={`pill pill-${i + 1}`} aria-label={ph.label}
               style={{ "--d": `${Math.abs(i - 3) * 110}ms`, "--f": `${-i * 0.9}s` }}>
               <span className="pill-in">
-                <img src={ph.src} alt={ph.alt} loading={i === 3 ? "eager" : "lazy"} />
+                <img src={ph.src} srcSet={sizedSet(ph.src)} sizes="(max-width: 560px) 60px, (max-width: 960px) 84px, 150px" alt={ph.alt}
+                  loading={i === 3 ? "eager" : "lazy"} fetchPriority={i === 3 ? "high" : "low"} decoding="async" />
                 <span className="pill-cap"><b>{ph.label}</b><small>Shop now →</small></span>
               </span>
             </Link>
@@ -72,7 +73,7 @@ export default async function Home() {
             const ph = categoryPhoto(c);
             return (
               <Link key={c.id} href={`/products?category=${c.slug}`} className="cat reveal" style={{ "--rd": `${i * 90}ms`, ...(ph ? {} : { background: artFor(c.slug) }) }}>
-                {ph && <img src={ph} alt="" loading="lazy" />}
+                {ph && <img src={ph} srcSet={sizedSet(ph, [400, 600, 800])} sizes="(max-width: 560px) 100vw, 400px" alt="" loading="lazy" decoding="async" />}
                 <div className="cat-in">
                   <span className="cat-count">{c.product_count} {c.product_count === 1 ? "product" : "products"}</span>
                   <b>{c.name}</b>
@@ -117,7 +118,7 @@ export default async function Home() {
 
       <section className="wrap section" id="contact">
         <div className="owner reveal">
-          <div className="owner-photo"><img src="/home/owner.webp" alt={SITE.owner} width="1880" height="1576" loading="lazy" /></div>
+          <div className="owner-photo"><img src="/home/owner-480.webp" alt={SITE.owner} width="480" height="402" loading="lazy" decoding="async" /></div>
           <div className="owner-info">
             <span className="eyebrow light">Owner</span>
             <h2>{SITE.owner}</h2>

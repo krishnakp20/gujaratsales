@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from ..database import get_db
 from ..models import (
-    AdminUser, Category, Customer, Order, Product, ProductImage, ProductVariant,
+    AdminUser, Category, Customer, GalleryPhoto, Order, Product, ProductImage, ProductVariant,
 )
 from ..security import check_password, current_admin, make_token
 
@@ -147,6 +147,53 @@ def delete_category(cid: int, db: Session = Depends(get_db)):
     if db.scalar(select(func.count()).select_from(Product).where(Product.category_id == cid)):
         raise HTTPException(400, "This category has products. Move or delete them first, or hide the category.")
     db.delete(c)
+    db.commit()
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------- gallery
+
+
+class GalleryIn(BaseModel):
+    url: str = Field(min_length=8, max_length=500)
+    caption: str | None = Field(default=None, max_length=200)
+    sort_order: int = 0
+    is_active: bool = True
+
+
+def _photo_out(g: GalleryPhoto):
+    return {"id": g.id, "url": g.url, "caption": g.caption, "sort_order": g.sort_order, "is_active": g.is_active}
+
+
+@router.get("/gallery", dependencies=auth)
+def list_gallery(db: Session = Depends(get_db)):
+    rows = db.scalars(select(GalleryPhoto).order_by(GalleryPhoto.sort_order, GalleryPhoto.id)).all()
+    return [_photo_out(g) for g in rows]
+
+
+@router.post("/gallery", dependencies=auth)
+def create_photo(body: GalleryIn, db: Session = Depends(get_db)):
+    g = GalleryPhoto(**body.model_dump())
+    g.url = g.url.strip()
+    db.add(g)
+    _commit(db, "photo")
+    return _photo_out(g)
+
+
+@router.put("/gallery/{gid}", dependencies=auth)
+def update_photo(gid: int, body: GalleryIn, db: Session = Depends(get_db)):
+    g = db.get(GalleryPhoto, gid) or _404("Photo")
+    for k, v in body.model_dump().items():
+        setattr(g, k, v)
+    g.url = g.url.strip()
+    _commit(db, "photo")
+    return _photo_out(g)
+
+
+@router.delete("/gallery/{gid}", dependencies=auth)
+def delete_photo(gid: int, db: Session = Depends(get_db)):
+    g = db.get(GalleryPhoto, gid) or _404("Photo")
+    db.delete(g)
     db.commit()
     return {"ok": True}
 

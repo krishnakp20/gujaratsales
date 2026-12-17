@@ -4,7 +4,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from ..database import get_db
-from ..models import Category, Product
+from ..models import Category, GalleryPhoto, Product, ProductImage
 from ..schemas import CategoryOut, ImageOut, ProductCard, ProductDetail, VariantOut
 
 router = APIRouter(prefix="/api", tags=["catalogue"])
@@ -25,6 +25,28 @@ def _card(p: Product) -> dict:
         "mrp_from": cheapest.mrp if cheapest else None,
         "variant_count": len(live),
     }
+
+
+@router.get("/gallery")
+def gallery(db: Session = Depends(get_db)):
+    """Photos for the Gallery page. Until the admin adds any, show the product photos."""
+    rows = db.scalars(
+        select(GalleryPhoto).where(GalleryPhoto.is_active.is_(True)).order_by(GalleryPhoto.sort_order, GalleryPhoto.id)
+    ).all()
+    if rows:
+        return [{"url": g.url, "caption": g.caption} for g in rows]
+    imgs = db.execute(
+        select(ProductImage.url, Product.name)
+        .join(Product, Product.id == ProductImage.product_id)
+        .where(Product.is_active.is_(True))
+        .order_by(Product.sort_order, Product.id, ProductImage.sort_order)
+    ).all()
+    seen, out = set(), []
+    for url, name in imgs:
+        if url not in seen:
+            seen.add(url)
+            out.append({"url": url, "caption": name})
+    return out
 
 
 @router.get("/categories", response_model=list[CategoryOut])

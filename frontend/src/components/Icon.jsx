@@ -39,6 +39,7 @@ const P = {
   lock: "M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3",
   inbox: "M3 13h5l1.5 3h5L16 13h5M5 5h14l2 8v6H3v-6l2-8Z",
   menu: "M4 7h16M4 12h16M4 17h16",
+  cap: "M22 10 12 5 2 10l10 5 10-5ZM6 12v5c3 2 9 2 12 0v-5",
 };
 
 export default function Icon({ name, className = "", title }) {

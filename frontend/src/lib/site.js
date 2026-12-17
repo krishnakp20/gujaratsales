@@ -39,13 +39,27 @@ export function artFor(slug) {
 }
 
 // Home page photo row, as on the current gujaratsales.com (middle one is the tallest).
-// The Pexels photos are free to use. promo.png is saved in frontend/public/home.
-const PX = "?auto=compress&cs=tinysrgb&fit=crop&w=600&h=1000";
+// The Pexels photos are free to use. promo.webp is saved in frontend/public/home.
+// Pexels resizes on request, so phones get small copies (see sizedSet below).
+const PX = "?auto=compress&cs=tinysrgb&fit=crop&w=400&h=1000";
+
+// srcset for a Pexels photo: the same photo at a few widths, keeping its shape.
+// Other links (your own photos) are returned as they are.
+export function sizedSet(url, widths = [200, 400, 600]) {
+  if (!url || !url.includes("images.pexels.com")) return undefined;
+  const w0 = Number((url.match(/[?&]w=(\d+)/) || [])[1]);
+  const h0 = Number((url.match(/[?&]h=(\d+)/) || [])[1]);
+  return widths.map((w) => {
+    let u = url.replace(/([?&])w=\d+/, `$1w=${w}`);
+    if (w0 && h0) u = u.replace(/([?&])h=\d+/, `$1h=${Math.round((h0 * w) / w0)}`);
+    return `${u} ${w}w`;
+  }).join(", ");
+}
 export const HERO_PHOTOS = [
   { src: `https://images.pexels.com/photos/751373/pexels-photo-751373.jpeg${PX}`, alt: "Red glitter", label: "Glitter Powder", href: "/products?category=glitter-powder" },
   { src: `https://images.pexels.com/photos/14501946/pexels-photo-14501946.jpeg${PX}`, alt: "Blue and copper glitter", label: "Chunk Glitter", href: "/products?category=chunk-glitter" },
   { src: `https://images.pexels.com/photos/7256846/pexels-photo-7256846.jpeg${PX}`, alt: "Pink resin coasters", label: "Resin Art", href: "/products?category=epoxy-resin" },
-  { src: "/home/promo.png", alt: "Gujarat Sales resin bottles", label: "Our Resins", href: "/products" },
+  { src: "/home/promo.webp", alt: "Gujarat Sales resin bottles", label: "Our Resins", href: "/products" },
   { src: `https://images.pexels.com/photos/7256641/pexels-photo-7256641.jpeg${PX}`, alt: "Pouring resin into moulds", label: "Casting Resin", href: "/products?category=epoxy-resin" },
   { src: `https://images.pexels.com/photos/4631969/pexels-photo-4631969.jpeg${PX}`, alt: "Glitter in syringes", label: "Colour Glitter", href: "/products?category=glitter-powder" },
   { src: `https://images.pexels.com/photos/14584462/pexels-photo-14584462.jpeg${PX}`, alt: "Resin art", label: "Epoxy Art", href: "/products?category=epoxy-resin" },

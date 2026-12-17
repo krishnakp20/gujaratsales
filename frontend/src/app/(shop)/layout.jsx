@@ -45,7 +45,7 @@ export default async function ShopLayout({ children }) {
             <p>Talk to us directly for large packs, dealer rates and custom orders.</p>
           </div>
           <div className="cta-btns">
-            <a href={whatsappLink("Hello, I want to place a bulk / dealer order.")} className="btn btn-white" target="_blank" rel="noopener">WhatsApp us</a>
+            <a href={whatsappLink("Hello, I want to place a bulk / dealer order.")} className="btn btn-white" target="_blank" rel="noopener">Bulk order on WhatsApp</a>
             <a href={SITE.phoneLink} className="btn btn-ghost">Call {SITE.phone}</a>
           </div>
         </div>
@@ -59,18 +59,20 @@ export default async function ShopLayout({ children }) {
             <Socials className="on-dark" />
           </div>
           <div>
-            <h4>Shop</h4>
+            <h2 className="foot-h">Shop</h2>
             {categories.map((c) => <Link key={c.id} href={`/products?category=${c.slug}`}>{c.name}</Link>)}
             <Link href="/products">All products</Link>
+            <Link href="/about">About us</Link>
             <Link href="/why-us">Why us</Link>
+            <Link href="/gallery">Gallery</Link>
             <Link href="/cart">Your cart</Link>
           </div>
           <div>
-            <h4>Policies</h4>
+            <h2 className="foot-h">Policies</h2>
             {POLICY_LINKS.map(([slug, title]) => <Link key={slug} href={`/terms/${slug}`}>{title}</Link>)}
           </div>
           <div>
-            <h4>Contact</h4>
+            <h2 className="foot-h">Contact</h2>
             <a href={SITE.phoneLink} className="foot-ic"><Icon name="phone" />{SITE.phone}</a>
             <a href={`mailto:${SITE.email}`} className="foot-ic"><Icon name="mail" />{SITE.email}</a>
             <a href={SITE.map} target="_blank" rel="noopener" className="foot-ic addr-link"><Icon name="pin" />{SITE.address}</a>

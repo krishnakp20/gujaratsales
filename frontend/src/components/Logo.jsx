@@ -5,7 +5,7 @@ import Link from "next/link";
 export default function Logo({ light = false }) {
   return (
     <Link href="/" className={`logo${light ? " light" : ""}`} aria-label="Gujarat Sales home">
-      <span className="logo-img"><img src="/logo.png" alt="" width="76" height="40" /></span>
+      <span className="logo-img"><img src="/logo.webp" alt="" width="76" height="40" /></span>
       <span className="logo-text">Gujarat Sales</span>
     </Link>
   );

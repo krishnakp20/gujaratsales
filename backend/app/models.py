@@ -126,6 +126,18 @@ class ProductImage(Base):
     product: Mapped[Product] = relationship(back_populates="images")
 
 
+class GalleryPhoto(TimestampMixin, Base):
+    """Photos on the public Gallery page (About us > Gallery), managed in the admin."""
+
+    __tablename__ = "gallery_photos"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    url: Mapped[str] = mapped_column(String(500))  # full URL, like product photos
+    caption: Mapped[str | None] = mapped_column(String(200))
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
 # ---------------------------------------------------------------- customers
 
 

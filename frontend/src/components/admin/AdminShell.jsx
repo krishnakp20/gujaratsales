@@ -12,6 +12,7 @@ const MENU = [
   ["/admin/products", "Products", "box"],
   ["/admin/categories", "Categories", "grid"],
   ["/admin/customers", "Customers", "users"],
+  ["/admin/gallery", "Gallery", "image"],
 ];
 
 export default function AdminShell({ children }) {
