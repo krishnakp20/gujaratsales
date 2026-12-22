@@ -47,5 +47,12 @@ def ensure_columns(conn):
     for sql in (
         "ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_note TEXT",
         "ALTER TABLE orders ADD COLUMN IF NOT EXISTS view_key VARCHAR(40)",
+        "ALTER TABLE orders ADD COLUMN IF NOT EXISTS upi_utr VARCHAR(12)",
+        "ALTER TABLE orders ADD COLUMN IF NOT EXISTS upi_proof VARCHAR(80)",
+        "ALTER TABLE orders ADD COLUMN IF NOT EXISTS upi_sent_at TIMESTAMPTZ",
+        "ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_note VARCHAR(300)",
+        # one UTR, one order
+        "CREATE UNIQUE INDEX IF NOT EXISTS ux_orders_upi_utr ON orders (upi_utr) WHERE upi_utr IS NOT NULL",
+        "CREATE INDEX IF NOT EXISTS ix_orders_payment_status ON orders (payment_status)",
     ):
         conn.execute(text(sql))

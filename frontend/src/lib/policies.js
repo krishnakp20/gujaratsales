@@ -1,5 +1,5 @@
 // Shop policies. Based on the old gujaratsales.com (/terms/...), updated to match
-// how this shop works: cash on delivery, a flat delivery charge (free above an
+// how this shop works: cash on delivery or UPI, a flat delivery charge (free above an
 // amount, both read from the backend settings), and orders confirmed by phone.
 // The web addresses are kept the same so old links and search results still work.
 //
@@ -31,12 +31,12 @@ export function getPolicies({ shipping_charge = 99, free_shipping_above = 999 } 
       title: "Shipping Policy",
       intro: "Thank you for choosing Gujarat Sales. This Shipping Policy explains how and when we send your order.",
       sections: [
-        ["Order Confirmation", "After you place an order, we call you on the mobile number you gave at checkout to confirm the order and the delivery address."],
+        ["Order Confirmation", "After you place an order, we call you on the mobile number you gave at checkout to confirm the order and the delivery address. If you pay by UPI, we send the order once we have checked your payment."],
         ["Processing Time", "Confirmed orders are packed and sent within 1-2 business days (excluding Sundays and public holidays). We send your order as quickly as possible so it reaches you on time."],
         ["Delivery Charges", `${deliveryCharge} The delivery charge is shown in your cart and at checkout before you place the order. All prices include GST.`],
         ["Delivery Partners and Tracking", "We send orders through trusted courier partners. Once your parcel is sent, we share the courier name and tracking number with you. Delivery time depends on your location."],
         ["Shipping Destinations", "We currently ship within India. If you are not sure we deliver to your pincode, please contact us before ordering."],
-        ["Cash on Delivery", "You can pay for your order in cash or by UPI when the parcel arrives. Please keep the order amount ready."],
+        ["Paying for Your Order", ["Pay by UPI: after you place the order, scan the QR on your order page (or use our UPI ID) to pay the order amount, then enter the 12-digit UTR number from your UPI app. We check every payment by hand and confirm it to you.", "Cash on delivery: pay in cash or by UPI when the parcel arrives. Please keep the order amount ready."]],
         ["Changes to Shipping Policy", "Gujarat Sales may update this Shipping Policy at any time. The latest version is always on this page."],
         ["Contact Information", contact("shipping policy")],
       ],
@@ -64,7 +64,7 @@ export function getPolicies({ shipping_charge = 99, free_shipping_above = 999 } 
         ["Eligibility for Refund", "To be eligible for a refund, the item must be returned in its original condition, unused, and in the same packaging as you received it. See our [[Return Policy|/terms/return]] for how to return an item."],
         ["Refund Process", "Once your returned item is received and inspected, we will tell you by phone, WhatsApp or email whether your refund is approved."],
         ["Refund Timeframe", "Approved refunds are paid within 5 working days."],
-        ["How You Are Paid Back", ["Orders paid online: the money goes back to the card, UPI or bank account you paid from.", "Cash on delivery orders: we pay you by UPI or bank transfer to an account you give us."]],
+        ["How You Are Paid Back", ["Orders paid by UPI: we send the money back to the UPI ID or bank account you paid from.", "Cash on delivery orders: we pay you by UPI or bank transfer to an account you give us."]],
         ["Exclusions", "Certain items are non-refundable, including all industrial materials. Delivery charges are non-refundable."],
         ["Changes to Refund Policy", "Gujarat Sales may update this Refund Policy at any time. The latest version is always on this page."],
         ["Contact Information", contact("refund policy")],
@@ -76,7 +76,7 @@ export function getPolicies({ shipping_charge = 99, free_shipping_above = 999 } 
       intro: "Welcome to Gujarat Sales. By using our website, you agree to the following terms and conditions. Please read them carefully before using our services.",
       sections: [
         ["Use of Our Website", "The content of the pages of this website is for your general information and use only. It may change without notice."],
-        ["Prices and Orders", "All prices are in Indian rupees and include GST. An order is confirmed only after we call you to confirm it. We may cancel an order if an item is out of stock or the order details cannot be confirmed; if you have already paid, we refund you in full."],
+        ["Prices and Orders", "All prices are in Indian rupees and include GST. An order is confirmed only after we call you to confirm it, and for UPI orders only after we have checked your payment. UPI orders that stay unpaid may be cancelled. We may cancel an order if an item is out of stock or the order details cannot be confirmed; if you have already paid, we refund you in full."],
         ["Delivery, Returns and Refunds", "Delivery, returns and refunds follow our [[Shipping Policy|/terms/shipping]], [[Return Policy|/terms/return]] and [[Refund Policy|/terms/refund]]."],
         ["Privacy Policy", "Your use of our website is also governed by our [[Privacy Policy|/terms/privacy]], which explains how we collect, use and protect your personal information."],
         ["Intellectual Property", "All trademarks reproduced on this website which are not the property of, or licensed to, Gujarat Sales are acknowledged on the website."],
@@ -90,9 +90,9 @@ export function getPolicies({ shipping_charge = 99, free_shipping_above = 999 } 
       title: "Privacy Policy",
       intro: "This Privacy Policy explains what personal information Gujarat Sales collects when you use this website, and how we use and protect it.",
       sections: [
-        ["Information We Collect", "When you place an order, we collect:", ["Your name, mobile number and email address", "Your delivery address", "Your GST number, if you ask for a GST invoice", "Any note you write for us at checkout", "The items you ordered and the amount paid"]],
-        ["How We Use It", ["To confirm, pack and deliver your order", "To call or message you about your order", "To make GST invoices and keep the accounts the law requires", "To fill in your details faster next time you order on the same device"]],
-        ["Who We Share It With", "We share your name, phone number and address only with the courier partner who delivers your order, and with the payment provider when you pay online. We do not sell your information to anyone."],
+        ["Information We Collect", "When you place an order, we collect:", ["Your name, mobile number and email address", "Your delivery address", "Your GST number, if you ask for a GST invoice", "Any note you write for us at checkout", "The items you ordered and the amount paid", "If you pay by UPI: the UTR (UPI reference number) and any payment screenshot you send us"]],
+        ["How We Use It", ["To confirm, pack and deliver your order", "To check your UPI payment against our bank account", "To call or message you about your order", "To make GST invoices and keep the accounts the law requires", "To fill in your details faster next time you order on the same device"]],
+        ["Who We Share It With", "We share your name, phone number and address only with the courier partner who delivers your order. UPI payments go straight from your UPI app to our bank account; we do not see your bank details. Payment screenshots are seen only by our staff. We do not sell your information to anyone."],
         ["Cookies", "We use one cookie to remember the items in your cart. Your checkout details are also saved in your own browser so you do not have to type them again. We do not use advertising cookies."],
         ["Keeping Your Information Safe", "Your information is stored on secure servers and only our staff can see it, to handle your orders."],
         ["Your Choices", `You can ask us to see, correct or delete your information at any time by calling ${PHONE} or emailing ${EMAIL}. We may need to keep order and invoice records for as long as the law requires.`],

@@ -17,7 +17,7 @@ const REASONS = [
   ["users", "Customer-centric approach", "We listen to what you need and help you pick the right product."],
   ["network", "Large distribution network", "We supply customers and dealers across India."],
   ["cap", "Experienced professionals", "A skilled team guided by years of work in resins."],
-  ["wallet", "Easy payment modes", "Cash on delivery for online orders, and easy options for bulk buyers."],
+  ["wallet", "Easy payment modes", "Pay by UPI or cash on delivery for online orders, and easy options for bulk buyers."],
   ["truck", "On-time delivery", "Orders are packed with care and sent on time."],
 ];
 

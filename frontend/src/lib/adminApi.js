@@ -47,5 +47,7 @@ export function rs(v) {
 export const STATUS_LABEL = {
   pending: "Pending", paid: "Paid", packed: "Packed", shipped: "Shipped",
   delivered: "Delivered", cancelled: "Cancelled", returned: "Returned",
-  unpaid: "Unpaid", failed: "Failed", refunded: "Refunded",
+  unpaid: "Unpaid", to_check: "Payment to be checked", failed: "Failed", refunded: "Refunded",
 };
+
+export const PAY_METHOD = { cod: "Cash on delivery", upi: "UPI", razorpay: "Online (Razorpay)" };

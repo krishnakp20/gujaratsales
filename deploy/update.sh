@@ -12,6 +12,8 @@ main() {
   cd "$APP/backend"
   [ -x .venv/bin/pip ] || python3 -m venv .venv
   .venv/bin/pip install -q -r requirements.txt
+  # Customer payment screenshots (not in git, never public).
+  install -d -o gs-shop -g gs-shop -m 750 "$APP/backend/uploads"
   systemctl restart gs-shop-api
   wait_for http://127.0.0.1:8101/api/health gs-shop-api
 

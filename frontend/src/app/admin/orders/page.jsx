@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { adminApi, fmtDate, rs, STATUS_LABEL } from "@/lib/adminApi";
+import { adminApi, fmtDate, rs, STATUS_LABEL, PAY_METHOD } from "@/lib/adminApi";
 import { Loading, Empty } from "@/components/admin/AdminUI";
 
 export default function OrdersAdmin() {
@@ -10,16 +10,21 @@ export default function OrdersAdmin() {
   const [status, setStatus] = useState("");
   const [q, setQ] = useState("");
   const [days, setDays] = useState("");
+  const [payment, setPayment] = useState(null); // null until read from the link (?payment=to_check)
   const [err, setErr] = useState("");
 
+  useEffect(() => { setPayment(new URLSearchParams(window.location.search).get("payment") || ""); }, []);
+
   useEffect(() => {
+    if (payment === null) return;
     const p = new URLSearchParams();
     if (status) p.set("status", status);
+    if (payment) p.set("payment", payment);
     if (q) p.set("q", q);
     if (days) p.set("days", days);
     const t = setTimeout(() => adminApi(`/orders?${p}`).then(setData).catch((e) => setErr(e.message)), 200);
     return () => clearTimeout(t);
-  }, [status, q, days]);
+  }, [status, q, days, payment]);
 
   const orders = data?.orders;
   const total = orders?.reduce((s, o) => s + Number(o.total), 0) ?? 0;
@@ -32,6 +37,10 @@ export default function OrdersAdmin() {
         <select value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">All statuses</option>
           {(data?.statuses || []).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+        </select>
+        <select value={payment || ""} onChange={(e) => setPayment(e.target.value)}>
+          <option value="">All payments</option>
+          {["to_check", "unpaid", "paid", "failed", "refunded"].map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
         </select>
         <select value={days} onChange={(e) => setDays(e.target.value)}>
           <option value="">Any date</option>
@@ -56,7 +65,7 @@ export default function OrdersAdmin() {
                 <td>{o.phone}</td>
                 <td>{o.city}</td>
                 <td><span className={`tag t-${o.status}`}>{STATUS_LABEL[o.status]}</span></td>
-                <td><span className={`tag p-${o.payment_status}`}>{STATUS_LABEL[o.payment_status]}</span></td>
+                <td><span className={`tag p-${o.payment_status}`}>{STATUS_LABEL[o.payment_status]}</span> <small className="adm-muted">{PAY_METHOD[o.payment_method] || ""}</small></td>
                 <td className="r">{rs(o.total)}</td>
               </tr>
             ))}

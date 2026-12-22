@@ -214,9 +214,9 @@ class Order(TimestampMixin, Base):
     customer_id: Mapped[int | None] = mapped_column(ForeignKey("customers.id", ondelete="SET NULL"), index=True)
     # pending -> paid -> packed -> shipped -> delivered; or cancelled / returned
     status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
-    # unpaid / paid / failed / refunded
+    # unpaid / to_check (UPI reference sent, admin to check) / paid / failed / refunded
     payment_status: Mapped[str] = mapped_column(String(20), default="unpaid")
-    payment_method: Mapped[str | None] = mapped_column(String(20))  # razorpay / cod
+    payment_method: Mapped[str | None] = mapped_column(String(20))  # cod / upi / razorpay (later)
 
     subtotal: Mapped[Decimal] = mapped_column(Money, default=Decimal("0"))
     shipping_charge: Mapped[Decimal] = mapped_column(Money, default=Decimal("0"))
@@ -233,6 +233,14 @@ class Order(TimestampMixin, Base):
     ship_state: Mapped[str | None] = mapped_column(String(100))
     ship_pincode: Mapped[str | None] = mapped_column(String(10))
     gstin: Mapped[str | None] = mapped_column(String(20))
+
+    # Pay by UPI QR. The customer sends the UTR (and maybe a screenshot); the
+    # admin checks the bank app and marks it paid or rejects it. A UTR can be
+    # on one order only (unique index made in database.ensure_columns).
+    upi_utr: Mapped[str | None] = mapped_column(String(12))
+    upi_proof: Mapped[str | None] = mapped_column(String(80))   # screenshot file name in UPLOAD_DIR/payments
+    upi_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    payment_note: Mapped[str | None] = mapped_column(String(300))  # shown to the customer, e.g. why a UTR was rejected
 
     razorpay_order_id: Mapped[str | None] = mapped_column(String(60), index=True)
     razorpay_payment_id: Mapped[str | None] = mapped_column(String(60))

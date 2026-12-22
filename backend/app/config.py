@@ -22,9 +22,24 @@ class Settings(BaseSettings):
     # items total is below free_shipping_above (0 = always charge).
     shipping_charge: float = 99
     free_shipping_above: float = 999
-    # Cash on delivery. Online payment (Razorpay) is not built yet, so this is
-    # the only way to pay for now.
+    # Cash on delivery.
     cod_enabled: bool = True
+
+    # Pay by UPI QR: the customer scans a QR made for the order, then enters the
+    # 12-digit UTR (and may add a screenshot) for the admin to check by hand.
+    # The UPI choice is hidden at checkout while either of these is empty.
+    upi_id: str = ""      # e.g. gujaratsales@okaxis
+    upi_name: str = ""    # account name shown in the UPI app, e.g. Gujarat Sales
+    # Merchant category code from the bank's printed QR (mc=...). Optional; when
+    # set, the link also carries our order number as the transaction reference (tr).
+    upi_mc: str = ""
+    # Folder for payment screenshots (relative to backend/). Never served to the public.
+    upload_dir: str = "uploads"
+    upi_proof_max_kb: int = 900
+
+    @property
+    def upi_ready(self) -> bool:
+        return bool(self.upi_id.strip() and self.upi_name.strip())
 
     # Razorpay (test mode first). Not used yet.
     razorpay_key_id: str = ""

@@ -8,7 +8,7 @@ import Icon from "@/components/Icon";
 const POINTS = [
   ["factory", "Direct from manufacturer", "Made in our Surat unit, no middlemen."],
   ["network", "Large distribution network", "For artists, makers and shops."],
-  ["wallet", "Easy payment modes", "Cash on delivery, online payment soon."],
+  ["wallet", "Easy payment modes", "Pay by UPI, or cash on delivery."],
   ["truck", "On-time delivery", "Packed with care, sent on time."],
 ];
 const STEPS = [

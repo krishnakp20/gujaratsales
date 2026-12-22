@@ -4,11 +4,13 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
+from .. import upi
 from ..database import get_db
 from ..models import (
     AdminUser, Category, Customer, GalleryPhoto, Order, Product, ProductImage, ProductVariant,
@@ -19,7 +21,7 @@ router = APIRouter(prefix="/api/admin", tags=["admin"])
 auth = [Depends(current_admin)]
 
 ORDER_STATUSES = ["pending", "paid", "packed", "shipped", "delivered", "cancelled", "returned"]
-PAYMENT_STATUSES = ["unpaid", "paid", "failed", "refunded"]
+PAYMENT_STATUSES = ["unpaid", "to_check", "paid", "failed", "refunded"]
 
 
 def slugify(text: str) -> str:
@@ -88,6 +90,8 @@ def stats(db: Session = Depends(get_db)):
         "orders_today": scalar(select(func.count()).select_from(Order).where(Order.created_at >= today)),
         "orders_pending": scalar(select(func.count()).select_from(Order)
                                  .where(Order.status.in_(["pending", "paid", "packed"]))),
+        "payments_to_check": scalar(select(func.count()).select_from(Order)
+                                    .where(Order.payment_status == "to_check", Order.status != "cancelled")),
         "sales_today": scalar(select(func.sum(Order.total)).where(paid, Order.created_at >= today)),
         "sales_month": scalar(select(func.sum(Order.total)).where(paid, Order.created_at >= month)),
         "recent_orders": [_order_row(o) for o in recent],
@@ -376,10 +380,14 @@ def _order_row(o: Order):
 
 @router.get("/orders", dependencies=auth)
 def list_orders(status: str | None = None, q: str | None = None, days: int | None = None,
-                db: Session = Depends(get_db)):
+                payment: str | None = None, db: Session = Depends(get_db)):
     stmt = select(Order).order_by(Order.created_at.desc()).limit(500)
     if status:
         stmt = stmt.where(Order.status == status)
+    if payment:
+        stmt = stmt.where(Order.payment_status == payment)
+        if payment == "to_check":  # oldest first: the customer has waited longest
+            stmt = stmt.order_by(None).order_by(Order.upi_sent_at)
     if q:
         like = f"%{q.strip()}%"
         stmt = stmt.where(or_(Order.number.ilike(like), Order.ship_name.ilike(like), Order.ship_phone.ilike(like)))
@@ -398,6 +406,8 @@ def get_order(oid: int, db: Session = Depends(get_db)):
         "address": ", ".join(x for x in (o.ship_line1, o.ship_line2, o.ship_city, o.ship_state, o.ship_pincode) if x),
         "gstin": o.gstin, "subtotal": o.subtotal, "shipping_charge": o.shipping_charge, "discount": o.discount,
         "razorpay_order_id": o.razorpay_order_id, "razorpay_payment_id": o.razorpay_payment_id,
+        "upi_utr": o.upi_utr, "upi_sent_at": o.upi_sent_at, "has_proof": bool(upi.proof_path(o.upi_proof)),
+        "payment_note": o.payment_note,
         "courier_name": o.courier_name, "awb_code": o.awb_code, "note": o.note, "customer_note": o.customer_note,
         "items": [{"product_name": i.product_name, "variant_label": i.variant_label, "sku": i.sku,
                    "mrp": i.mrp, "price": i.price, "quantity": i.quantity, "line_total": i.line_total}
@@ -430,6 +440,50 @@ def update_order(oid: int, body: OrderUpdate, db: Session = Depends(get_db)):
         raise HTTPException(400, "Unknown payment status")
     for k, v in body.model_dump(exclude_unset=True).items():
         setattr(o, k, v)
+    db.commit()
+    return get_order(oid, db)
+
+
+
+@router.get("/orders/{oid}/payment-proof", dependencies=auth)
+def payment_proof(oid: int, db: Session = Depends(get_db)):
+    """The customer's UPI screenshot. Admins only; it is never public."""
+    o = db.get(Order, oid) or _404("Order")
+    p = upi.proof_path(o.upi_proof) or _404("Screenshot")
+    return FileResponse(p, headers={"Cache-Control": "private, no-store"})
+
+
+class UpiCheck(BaseModel):
+    action: str  # paid / reject
+    note: str | None = Field(None, max_length=250)
+
+
+@router.post("/orders/{oid}/upi", dependencies=auth)
+def check_upi(oid: int, body: UpiCheck, db: Session = Depends(get_db)):
+    """After checking the bank app: mark the UPI payment received, or reject the
+    reference so the customer can send it again."""
+    o = db.scalars(select(Order).where(Order.id == oid).with_for_update()).first() or _404("Order")
+    if o.payment_method != "upi":
+        raise HTTPException(400, "This order is not paid by UPI.")
+    if body.action == "paid":
+        if o.payment_status == "paid":
+            raise HTTPException(400, "Already marked paid.")
+        if not o.upi_utr:
+            raise HTTPException(400, "The customer has not sent a UTR yet.")
+        o.payment_status, o.payment_note = "paid", None
+        if o.status == "pending":
+            o.status = "paid"
+    elif body.action == "reject":
+        if o.payment_status != "to_check":
+            raise HTTPException(400, "There is no payment waiting to be checked.")
+        reason = (body.note or "").strip() or "We could not find this payment. Please check the UTR and send it again."
+        when = datetime.now(timezone.utc).strftime("%d %b %Y")
+        o.note = ((o.note or "") + f"\nUPI reference {o.upi_utr} rejected on {when}: {reason}").strip()
+        upi.delete_proof(o.upi_proof)
+        o.upi_utr = o.upi_proof = o.upi_sent_at = None
+        o.payment_status, o.payment_note = "unpaid", reason
+    else:
+        raise HTTPException(400, "Unknown action")
     db.commit()
     return get_order(oid, db)
 

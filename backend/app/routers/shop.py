@@ -3,17 +3,21 @@
 The cart is found by a random token in the `gs_cart` cookie (set here, sent by
 the browser through the /api proxy). Checkout turns the cart into an order:
 it checks stock, copies names, prices and the address onto the order, takes
-the stock off, and empties the cart. Payment for now is cash on delivery;
-Razorpay comes later.
+the stock off, and empties the cart. Payment is cash on delivery or a UPI QR
+(see app/upi.py); a gateway such as Razorpay may come later.
 """
 import re
 import secrets
+from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
+
+from .. import upi
 
 from ..config import settings
 from ..database import get_db
@@ -115,7 +119,7 @@ def _cart_out(cart: Cart | None) -> dict:
         "total": subtotal + shipping, "savings": max(Decimal("0"), mrp_total - subtotal),
         "free_shipping_above": _money(settings.free_shipping_above),
         "can_checkout": count > 0 and not problems,
-        "payment_methods": ["cod"] if settings.cod_enabled else [],
+        "payment_methods": upi.methods(),
     }
 
 
@@ -190,7 +194,7 @@ def remove_item(variant_id: int, request: Request, db: Session = Depends(get_db)
 def checkout_options():
     """Checkout choices; the policy pages also read the delivery charges from here."""
     return {
-        "states": STATES, "payment_methods": ["cod"] if settings.cod_enabled else [],
+        "states": STATES, "payment_methods": upi.methods(),
         "shipping_charge": _money(settings.shipping_charge),
         "free_shipping_above": _money(settings.free_shipping_above),
     }
@@ -229,10 +233,11 @@ def _clean(body: CheckoutIn) -> CheckoutIn:
     gstin = (body.gstin or "").strip().upper() or None
     if gstin and not re.fullmatch(r"\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]", gstin):
         raise HTTPException(400, "Please check the GST number (15 characters), or leave it empty.")
-    if body.payment_method == "cod" and not settings.cod_enabled:
-        raise HTTPException(400, "Cash on delivery is not available.")
-    if body.payment_method != "cod":
-        raise HTTPException(400, "Online payment is not available yet.")
+    if body.payment_method not in ("cod", "upi"):
+        raise HTTPException(400, "Please choose how you will pay.")
+    if body.payment_method not in upi.methods():
+        raise HTTPException(400, "Cash on delivery is not available." if body.payment_method == "cod"
+                            else "UPI payment is not available right now. Please choose another way.")
     s = lambda x: (x or "").strip() or None  # noqa: E731
     return body.model_copy(update={
         "name": body.name.strip(), "phone": phone, "email": email, "pincode": pin, "gstin": gstin,
@@ -306,12 +311,33 @@ def checkout(body: CheckoutIn, request: Request, db: Session = Depends(get_db)):
     return {"number": o.number, "key": o.view_key}
 
 
+def _my_order(db: Session, number: str, key: str, lock: bool = False) -> Order:
+    stmt = select(Order).where(Order.number == number).options(selectinload(Order.items))
+    if lock:
+        stmt = stmt.with_for_update(of=Order)
+    o = db.scalars(stmt).first()
+    if not o or not o.view_key or not key or not secrets.compare_digest(o.view_key, key):
+        raise HTTPException(404, "Order not found")
+    return o
+
+
+def _upi_out(o: Order) -> dict | None:
+    if o.payment_method != "upi":
+        return None
+    can_send = o.payment_status in ("unpaid", "failed") and o.status != "cancelled"
+    out = {"utr": o.upi_utr, "sent_at": o.upi_sent_at, "has_proof": bool(o.upi_proof),
+           "note": o.payment_note, "can_send": can_send, "ready": settings.upi_ready}
+    # The QR is only needed while the order is still to be paid.
+    if can_send and settings.upi_ready:
+        link = upi.pay_link(o.number, o.total)
+        out.update(upi_id=settings.upi_id.strip(), name=settings.upi_name.strip(), link=link, qr=upi.qr_svg(link))
+    return out
+
+
 @router.get("/orders/{number}")
 def order_placed(number: str, key: str, db: Session = Depends(get_db)):
-    """The order-placed page. Needs the random key from the checkout reply."""
-    o = db.scalars(select(Order).where(Order.number == number).options(selectinload(Order.items))).first()
-    if not o or not o.view_key or not secrets.compare_digest(o.view_key, key):
-        raise HTTPException(404, "Order not found")
+    """The order page. Needs the random key from the checkout reply."""
+    o = _my_order(db, number, key)
     return {
         "number": o.number, "created_at": o.created_at, "status": o.status, "payment_status": o.payment_status,
         "payment_method": o.payment_method, "subtotal": o.subtotal, "shipping_charge": o.shipping_charge,
@@ -319,4 +345,54 @@ def order_placed(number: str, key: str, db: Session = Depends(get_db)):
         "address": ", ".join(x for x in (o.ship_line1, o.ship_line2, o.ship_city, o.ship_state, o.ship_pincode) if x),
         "items": [{"product_name": i.product_name, "option": i.variant_label, "price": i.price,
                    "quantity": i.quantity, "line_total": i.line_total} for i in o.items],
+        "upi": _upi_out(o),
     }
+
+
+@router.post("/orders/{number}/upi")
+async def send_upi_reference(number: str, key: str = Form(...), utr: str = Form(...),
+                             proof: UploadFile | None = File(None), db: Session = Depends(get_db)):
+    """The customer sends the UTR (and maybe a screenshot) after paying by UPI.
+    The order then waits for the admin to check it; it is never marked paid here."""
+    o = _my_order(db, number, key, lock=True)
+    if o.payment_method != "upi":
+        raise HTTPException(400, "This order is not paid by UPI.")
+    if o.status == "cancelled":
+        raise HTTPException(400, "This order is cancelled.")
+    if o.payment_status == "to_check":
+        raise HTTPException(400, "We already have your payment reference and are checking it.")
+    if o.payment_status not in ("unpaid", "failed"):
+        raise HTTPException(400, "This order is already paid.")
+    ref = upi.clean_utr(utr)
+    if not ref:
+        raise HTTPException(400, "Please enter the 12-digit UTR (UPI reference number) from your UPI app.")
+    if db.scalars(select(Order.id).where(Order.upi_utr == ref, Order.id != o.id)).first():
+        raise HTTPException(400, "This UTR is already used on another order. Please check the number.")
+
+    name = None
+    if proof is not None and proof.filename:
+        limit = settings.upi_proof_max_kb * 1024
+        data = await proof.read(limit + 1)
+        if len(data) > limit:
+            raise HTTPException(400, f"The screenshot is too big (up to {settings.upi_proof_max_kb} KB).")
+        ext = upi.image_ext(data)
+        if not ext:
+            raise HTTPException(400, "The screenshot must be a JPG, PNG or WebP picture.")
+        try:
+            name = upi.save_proof(o.id, data, ext)
+        except OSError:
+            raise HTTPException(500, "We could not save the screenshot. Please send the UTR without it, or try again later.")
+
+    old = o.upi_proof
+    o.upi_utr, o.upi_sent_at, o.payment_status, o.payment_note = ref, datetime.now(timezone.utc), "to_check", None
+    if name:
+        o.upi_proof = name
+    try:
+        db.commit()
+    except IntegrityError:  # the same UTR sent on two orders at the same moment
+        db.rollback()
+        upi.delete_proof(name)
+        raise HTTPException(400, "This UTR is already used on another order. Please check the number.")
+    if name and old:
+        upi.delete_proof(old)
+    return {"ok": True, "payment_status": o.payment_status}

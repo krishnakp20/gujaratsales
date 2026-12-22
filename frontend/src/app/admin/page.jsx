@@ -71,6 +71,11 @@ export default function Dashboard() {
     <>
       <div className="page-head"><div><h1>Dashboard</h1><p className="adm-muted small">Sales count paid orders only.</p></div>
         <Link href="/admin/orders" className="abtn abtn-line"><Icon name="bag" /> View orders</Link></div>
+      {d.payments_to_check > 0 && (
+        <Link href="/admin/orders?payment=to_check" className="adm-alert"><Icon name="alert" />
+          <span><b>{d.payments_to_check} UPI {d.payments_to_check === 1 ? "payment" : "payments"} to check.</b> Check your bank app, then mark each order paid or reject it.</span>
+          <Icon name="arrow" /></Link>
+      )}
       <div className="tiles">
         {tiles.map(([label, value, href, ic]) => {
           const inner = <><i className="tile-ic"><Icon name={ic} /></i><span>{label}</span><b>{value}</b>{href && <Icon name="arrow" className="tile-go" />}</>;

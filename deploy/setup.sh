@@ -81,6 +81,7 @@ CONF
     umask 022
   fi
   chown gs-shop:gs-shop "$ENV"; chmod 600 "$ENV"
+  install -d -o gs-shop -g gs-shop -m 750 "$APP/backend/uploads"   # payment screenshots
 
   DBPASS=$(sed -n 's#^DATABASE_URL=.*://gs_shop:\([^@]*\)@.*#\1#p' "$ENV")
   [ -n "$(pg -c "SELECT 1 FROM pg_roles WHERE rolname='gs_shop'")" ] || echo "CREATE ROLE gs_shop LOGIN PASSWORD '$DBPASS'" | pg

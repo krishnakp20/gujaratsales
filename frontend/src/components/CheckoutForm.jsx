@@ -19,6 +19,7 @@ export default function CheckoutForm() {
   const [showGst, setShowGst] = useState(false);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pay, setPay] = useState("");
 
   useEffect(() => {
     cartApi("/cart").then(setCart).catch((e) => setErr(e.message));
@@ -36,7 +37,7 @@ export default function CheckoutForm() {
     e.preventDefault();
     setErr(""); setBusy(true);
     try {
-      const o = await cartApi("/checkout", { method: "POST", body: { ...f, gstin: showGst ? f.gstin : "", payment_method: "cod" } });
+      const o = await cartApi("/checkout", { method: "POST", body: { ...f, gstin: showGst ? f.gstin : "", payment_method: method } });
       const { note, ...keep } = f;
       localStorage.setItem(SAVED, JSON.stringify({ ...keep, gstin: showGst ? f.gstin : "" }));
       window.dispatchEvent(new CustomEvent("gs-cart", { detail: { count: 0 } }));
@@ -63,7 +64,9 @@ export default function CheckoutForm() {
       </div>
     );
   }
-  const cod = opts ? opts.payment_methods.includes("cod") : true;
+  const methods = opts ? opts.payment_methods : ["cod"];
+  // Default to the first way on offer; keep the customer's pick if it is still on offer.
+  const method = methods.includes(pay) ? pay : methods[0] || "";
 
   return (
     <form className="cart-grid" onSubmit={place}>
@@ -101,16 +104,19 @@ export default function CheckoutForm() {
 
         <section className="co-box">
           <h2><span>3</span> Payment</h2>
-          {cod ? (
-            <label className="pay on">
-              <input type="radio" checked readOnly />
+          {methods.includes("upi") && (
+            <label className={`pay${method === "upi" ? " on" : ""}`}>
+              <input type="radio" name="pay" value="upi" checked={method === "upi"} onChange={() => setPay("upi")} />
+              <div><b>Pay by UPI</b><div className="muted small">After you place the order, scan the QR or open your UPI app (Google Pay, PhonePe, Paytm and others) to pay {rupees(cart.total)}, then enter the UTR number.</div></div>
+            </label>
+          )}
+          {methods.includes("cod") && (
+            <label className={`pay${method === "cod" ? " on" : ""}`}>
+              <input type="radio" name="pay" value="cod" checked={method === "cod"} onChange={() => setPay("cod")} />
               <div><b>Cash on delivery</b><div className="muted small">Pay {rupees(cart.total)} in cash or UPI when the parcel arrives.</div></div>
             </label>
-          ) : <div className="form-err">Ordering online is paused. Please order on WhatsApp.</div>}
-          <div className="pay off">
-            <input type="radio" disabled />
-            <div><b>Pay online (UPI, card, net banking)</b><div className="muted small">Coming soon</div></div>
-          </div>
+          )}
+          {!method && <div className="form-err">Ordering online is paused. Please order on WhatsApp.</div>}
         </section>
       </div>
 
@@ -120,7 +126,7 @@ export default function CheckoutForm() {
             <li key={i.variant_id}><span>{i.product_name} <small>{i.option} × {i.quantity}</small></span><b>{rupees(i.line_total)}</b></li>
           ))}
         </ul>
-        <button className="btn btn-full" disabled={busy || !cod || !cart.can_checkout}>{busy ? <><span className="spin" /> Placing order…</> : <><Icon name="lock" /> Place order · {rupees(cart.total)}</>}</button>
+        <button className="btn btn-full" disabled={busy || !method || !cart.can_checkout}>{busy ? <><span className="spin" /> Placing order…</> : <><Icon name="lock" /> Place order · {rupees(cart.total)}</>}</button>
         {!cart.can_checkout && <div className="hint">Some items need attention. <Link href="/cart">Go back to the cart</Link>.</div>}
         <Link href="/cart" className="back-link"><Icon name="back" /> Back to cart</Link>
       </Summary>

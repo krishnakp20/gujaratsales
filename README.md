@@ -4,26 +4,31 @@ New website and shop for Gujarat Sales, Surat (epoxy resin and resin-art glitter
 
 - `frontend/`: Next.js (React). The customer shop renders on the server so search engines see full pages. The admin panel is in the same app under `/admin`.
 - `backend/`: FastAPI with SQLAlchemy and PostgreSQL 16.
-- Payments: Razorpay (test mode first). Images: Google Cloud Storage or Cloudinary. Shipping: Shiprocket later. None of these are wired in yet.
+- Payments: cash on delivery, and UPI QR checked by hand (below). A gateway such as Razorpay may come later; its order fields are kept. Images: Google Cloud Storage or Cloudinary. Shipping: Shiprocket later. These are not wired in yet.
 
 ## What works now
 
 - Catalogue API: `GET /api/categories`, `GET /api/products` (`?category=slug`, `?featured=true`, `?q=text`), `GET /api/products/{slug}`, `GET /api/health`.
 - Shop pages: home (categories and popular products), product list with category filter and search, product page with pack sizes, colours, MRP and offer price, Add to cart, and an "Order on WhatsApp" button.
 - Cart (`/cart`): change quantity, remove, delivery charge, "you save" on MRP, and a hint for free delivery. The cart is kept on the server for 60 days and found by a browser cookie, so no sign-in is needed. Items that went out of stock or off sale are marked and block checkout.
-- Checkout (`/checkout`): name, mobile, email, address (state list), optional GST number and a note. Payment is **cash on delivery** only for now; "Pay online" shows as coming soon until Razorpay is built. Placing the order checks stock again, takes the stock off, saves the customer and address (found by mobile number), and empties the cart. Order numbers are `GS-000001` onwards.
+- Checkout (`/checkout`): name, mobile, email, address (state list), optional GST number and a note. Payment is **Pay by UPI** or **cash on delivery** (UPI shows only when `UPI_ID` and `UPI_NAME` are set). Placing the order checks stock again, takes the stock off, saves the customer and address (found by mobile number), and empties the cart. Order numbers are `GS-000001` onwards.
 - Order placed page (`/order/GS-…?key=…`): only opens with the random key from checkout. The browser remembers the buyer's details for next time.
+- Pay by UPI (`backend/app/upi.py`), no gateway:
+  - The order page shows a QR made by our backend (no outside QR service) for `UPI_ID` / `UPI_NAME` with the order amount (from the saved order) and order number, the UPI ID with a Copy button, and on phones a "Pay in UPI app" button.
+  - The customer then enters the 12-digit UTR and may add a screenshot (JPG/PNG/WebP, made smaller in the browser, up to `UPI_PROOF_MAX_KB`). A UTR can be used on one order only. They can do this later from the same order link.
+  - The payment becomes "Payment to be checked". The dashboard shows how many wait; Orders has a Payment filter. On the order page the admin sees the UTR and screenshot (admins only, kept in `backend/uploads/payments`), then marks it paid (an order still Pending becomes Paid) or rejects it with a message, so the customer can send it again. Nothing is marked paid by itself.
+  - Stock is taken off when the order is placed. An unpaid UPI order keeps its stock until the admin cancels it (cancelling puts the stock back). There is no automatic cancelling.
 - Delivery charge settings in `backend/.env`: `SHIPPING_CHARGE` (default 99), `FREE_SHIPPING_ABOVE` (default 999; 0 = always charge), `COD_ENABLED`. Prices include GST. These defaults are placeholders until the client decides.
 - Cancelling an order in the admin puts its stock back (changing it back from cancelled takes the stock off again).
 - Data model for categories, products, variants (size / colour, MRP, offer price, stock), images, customers, addresses, cart, orders and admin users. Tables are created on start.
 - Admin panel at http://localhost:3000/admin:
   - Sign in. The first admin is made on start from `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `backend/.env` when no admin exists yet.
-  - Dashboard: sales today and this month (paid orders), orders today, orders to send, recent orders, low stock (5 or less).
+  - Dashboard: sales today and this month (paid orders), orders today, orders to send, recent orders, low stock (5 or less), and a notice when UPI payments wait to be checked.
   - Products: list with search (name or SKU), category and status filters; add, edit and delete. Each product has options (SKU, pack size, colour, MRP, offer price, stock, weight), on sale / popular switches, HSN and GST, search-engine title and description, and photos as image links.
   - Categories: add, edit, hide, delete (only when empty).
-  - Orders: list with search, status and date filters; order page with items, totals, delivery address, and status, payment, courier, tracking number and note to update.
+  - Orders: list with search, status, payment and date filters; order page with items, totals, delivery address, and status, payment, courier, tracking number and note to update.
   - Customers: list with order count and amount spent.
-- Not built yet: online payment (Razorpay), order messages to the customer and to the shop (email / SMS / WhatsApp), customer sign-in and order history.
+- Not built yet: a payment gateway (Razorpay), order messages to the customer and to the shop (email / SMS / WhatsApp), customer sign-in and order history.
 - Not in the admin yet: photo upload (needs Cloudinary or Google Cloud Storage), more admin users and roles, coupons, invoices, reports.
 
 ## Run on Windows (first time)
@@ -87,9 +92,9 @@ The demo runs on the client's Hostinger VPS (Ubuntu, nginx) on a subdomain, besi
 
 ## Open questions for the client
 
-- Full shop with online payment, or a catalogue with WhatsApp enquiry (or both)? Cart and cash-on-delivery checkout are built.
+- UPI ID and account name for the QR (Pay by UPI stays hidden until they are set).
 - Delivery charge and free-delivery amount (placeholders: ₹99, free from ₹999). Cash on delivery for all pincodes, or with a limit?
 - Admin panel: the base is built (products, categories, orders, customers). Do they also need staff logins with roles, coupons, GST invoices, reports?
-- Payment gateway (Razorpay assumed) and courier (Shiprocket assumed); cash on delivery?
+- Payment gateway later (Razorpay assumed) and courier (Shiprocket assumed).
 - Move the old site's products across, and the old product names and URLs?
 - Bulk / dealer pricing and enquiry form, About page, blog.
