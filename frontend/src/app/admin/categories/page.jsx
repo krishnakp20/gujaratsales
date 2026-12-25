@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { adminApi } from "@/lib/adminApi";
 import { Loading, Empty } from "@/components/admin/AdminUI";
+import PhotoUpload from "@/components/admin/PhotoUpload";
 
 const BLANK = { name: "", slug: "", description: "", image_url: "", sort_order: 0, is_active: true };
 
@@ -50,7 +51,11 @@ export default function CategoriesAdmin() {
             <label className="narrow">Sort order<input type="number" value={edit.sort_order} onChange={(e) => set("sort_order", e.target.value)} /></label>
           </div>
           <label>Description<input value={edit.description || ""} onChange={(e) => set("description", e.target.value)} /></label>
-          <label>Image link<input value={edit.image_url || ""} onChange={(e) => set("image_url", e.target.value)} placeholder="https://…" /></label>
+          <div className="img-field">
+            <div className="thumb big">{edit.image_url ? <img src={edit.image_url} alt="" /> : <span />}</div>
+            <PhotoUpload onError={setErr} onAdd={(url) => setEdit((x) => x && { ...x, image_url: url })} />
+            <label>Or paste a photo link<input value={edit.image_url || ""} onChange={(e) => set("image_url", e.target.value)} placeholder="https://…" /></label>
+          </div>
           <label className="check"><input type="checkbox" checked={edit.is_active} onChange={(e) => set("is_active", e.target.checked)} /> Shown in the shop</label>
           <div className="head-btns">
             <button className="abtn">Save</button>

@@ -24,12 +24,12 @@ New website and shop for Gujarat Sales, Surat (epoxy resin and resin-art glitter
 - Admin panel at http://localhost:3000/admin:
   - Sign in. The first admin is made on start from `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `backend/.env` when no admin exists yet.
   - Dashboard: sales today and this month (paid orders), orders today, orders to send, recent orders, low stock (5 or less), and a notice when UPI payments wait to be checked.
-  - Products: list with search (name or SKU), category and status filters; add, edit and delete. Each product has options (SKU, pack size, colour, MRP, offer price, stock, weight), on sale / popular switches, HSN and GST, search-engine title and description, and photos as image links.
+  - Products: list with search (name or SKU), category and status filters; add, edit and delete. Each product has options (SKU, pack size, colour, MRP, offer price, stock, weight), on sale / popular switches, HSN and GST, search-engine title and description, and photos: upload (several at once) or paste a link. The same upload is in Categories and Gallery. Photos are made smaller in the browser and kept in `backend/uploads/photos`, shown at `/api/photos/…`. That folder is not in git, so include it in server backups.
   - Categories: add, edit, hide, delete (only when empty).
   - Orders: list with search, status, payment and date filters; order page with items, totals, delivery address, and status, payment, courier, tracking number and note to update.
   - Customers: list with order count and amount spent.
 - Not built yet: a payment gateway (Razorpay), order messages to the customer and to the shop (email / SMS / WhatsApp), customer sign-in and order history.
-- Not in the admin yet: photo upload (needs Cloudinary or Google Cloud Storage), more admin users and roles, coupons, invoices, reports.
+- Not in the admin yet: more admin users and roles, coupons, invoices, reports.
 
 ## Run on Windows (first time)
 

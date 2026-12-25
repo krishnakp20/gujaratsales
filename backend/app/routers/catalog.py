@@ -1,8 +1,10 @@
 """Public catalogue: categories and products (read only)."""
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
+from .. import photos
 from ..database import get_db
 from ..models import Category, GalleryPhoto, Product, ProductImage
 from ..schemas import CategoryOut, ImageOut, ProductCard, ProductDetail, VariantOut
@@ -109,3 +111,14 @@ def get_product(slug: str, db: Session = Depends(get_db)):
         ],
         "images": [ImageOut(url=i.url, alt=i.alt) for i in p.images],
     }
+
+
+@router.get("/photos/{name}")
+def photo(name: str):
+    """A shop photo uploaded in the admin. Names are random and never reused,
+    so browsers may keep them for a year."""
+    p = photos.path(name)
+    if not p:
+        raise HTTPException(404, "Photo not found")
+    return FileResponse(p, media_type=photos.TYPES[p.suffix], headers={"Cache-Control": "public, max-age=31536000, immutable",
+                                    "X-Content-Type-Options": "nosniff"})

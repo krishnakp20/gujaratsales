@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import { adminApi } from "@/lib/adminApi";
 import Icon from "@/components/Icon";
 import { Loading, Empty } from "@/components/admin/AdminUI";
+import PhotoUpload from "@/components/admin/PhotoUpload";
 
-// Photos for the shop's Gallery page (About us > Gallery). Photos are web links,
-// the same as product photos.
+// Photos for the shop's Gallery page (About us > Gallery). Upload a photo or
+// paste a web link, the same as product photos.
 const BLANK = { url: "", caption: "", sort_order: 0, is_active: true };
 
 export default function GalleryAdmin() {
@@ -55,7 +56,8 @@ export default function GalleryAdmin() {
           <span className="gal-prev">{edit.url ? <img src={edit.url} alt="" /> : <Icon name="image" />}</span>
           <div>
             <h2>{edit.id ? "Edit photo" : "New photo"}</h2>
-            <label>Photo link<input value={edit.url} onChange={(e) => set("url", e.target.value)} placeholder="https://…" required autoFocus /></label>
+            <PhotoUpload onError={setErr} onAdd={(url) => setEdit((x) => x && { ...x, url })} />
+            <label className="mt-sm">Or paste a photo link<input value={edit.url} onChange={(e) => set("url", e.target.value)} placeholder="https://…" required /></label>
             <div className="row">
               <label>Caption <small>(optional)</small><input value={edit.caption || ""} onChange={(e) => set("caption", e.target.value)} maxLength={200} /></label>
               <label className="narrow">Sort order<input type="number" value={edit.sort_order} onChange={(e) => set("sort_order", e.target.value)} /></label>

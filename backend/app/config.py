@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     # Folder for payment screenshots (relative to backend/). Never served to the public.
     upload_dir: str = "uploads"
     upi_proof_max_kb: int = 900
+    # Shop photos uploaded in the admin. Below nginx's usual 1 MB limit.
+    photo_max_kb: int = 900
 
     @property
     def upi_ready(self) -> bool:

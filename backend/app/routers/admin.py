@@ -3,14 +3,15 @@ import re
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
-from .. import upi
+from .. import photos, upi
+from ..config import settings
 from ..database import get_db
 from ..models import (
     AdminUser, Category, Customer, GalleryPhoto, Order, Product, ProductImage, ProductVariant,
@@ -156,6 +157,22 @@ def delete_category(cid: int, db: Session = Depends(get_db)):
 
 
 # ---------------------------------------------------------------- gallery
+
+
+@router.post("/photos", dependencies=auth)
+def upload_photo(file: UploadFile = File(...)):
+    """Save a shop photo; the reply has its link, used like any pasted link."""
+    limit = settings.photo_max_kb * 1024
+    data = file.file.read(limit + 1)
+    if len(data) > limit:
+        raise HTTPException(400, f"The photo is too big (up to {settings.photo_max_kb} KB).")
+    ext = upi.image_ext(data)
+    if not ext:
+        raise HTTPException(400, "The photo must be a JPG, PNG or WebP picture.")
+    try:
+        return {"url": photos.save(data, ext)}
+    except OSError:
+        raise HTTPException(500, "The server could not save the photo. Please check the uploads folder.")
 
 
 class GalleryIn(BaseModel):

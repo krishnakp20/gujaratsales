@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { adminApi } from "@/lib/adminApi";
 import { Loading, Empty } from "@/components/admin/AdminUI";
+import PhotoUpload from "@/components/admin/PhotoUpload";
 
 const EMPTY = {
   name: "", slug: "", category_id: "", short_description: "", description: "",
@@ -20,6 +21,7 @@ export default function ProductForm({ id }) {
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => { adminApi("/categories").then(setCats).catch(() => {}); }, []);
   useEffect(() => {
@@ -79,7 +81,7 @@ export default function ProductForm({ id }) {
         <h1><Link href="/admin/products" className="back">Products</Link> / {id ? f.name || "Product" : "New product"}</h1>
         <div className="head-btns">
           {id && f.is_active && <a href={`/products/${f.slug}`} target="_blank" rel="noopener" className="abtn abtn-line">View in shop ↗</a>}
-          <button className="abtn" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
+          <button className="abtn" disabled={busy || uploading}>{busy ? "Saving…" : "Save"}</button>
         </div>
       </div>
       {err && <div className="adm-err">{err}</div>}
@@ -150,8 +152,12 @@ export default function ProductForm({ id }) {
 
       <section className="panel">
         <div className="panel-head">
-          <h2>Photos <small>(paste image links for now; upload comes with the image storage set-up)</small></h2>
-          <button type="button" className="abtn abtn-line sm" onClick={() => set("images", [...f.images, { url: "", alt: "" }])}>+ Add photo</button>
+          <h2>Photos <small>(upload from your computer or phone, or paste a link; press Save after)</small></h2>
+          <div className="head-btns">
+            <PhotoUpload multiple label="Upload photos" onError={setErr} onBusy={setUploading}
+              onAdd={(url) => setF((x) => ({ ...x, images: [...x.images.filter((im) => im.url.trim()), { url, alt: "" }] }))} />
+            <button type="button" className="abtn abtn-line sm" onClick={() => set("images", [...f.images, { url: "", alt: "" }])}>+ Add by link</button>
+          </div>
         </div>
         {f.images.length === 0 && <p className="adm-muted">No photos. The shop shows a colour tile instead.</p>}
         {f.images.map((im, i) => (
@@ -167,7 +173,7 @@ export default function ProductForm({ id }) {
 
       <div className="foot-btns">
         {id ? <button type="button" className="abtn abtn-danger" onClick={remove}>Delete product</button> : <span />}
-        <button className="abtn" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
+        <button className="abtn" disabled={busy || uploading}>{busy ? "Saving…" : "Save"}</button>
       </div>
     </form>
   );

@@ -32,6 +32,17 @@ export async function adminApi(path, { method = "GET", body } = {}) {
   return data;
 }
 
+// Sends one picture to the server; the reply is { url }.
+export async function uploadPhoto(blob) {
+  const fd = new FormData();
+  fd.append("file", blob, "photo");
+  const res = await fetch("/api/admin/photos", { method: "POST", headers: { Authorization: `Bearer ${getSession()?.token}` }, body: fd });
+  if (res.status === 401) { signOut(); throw new Error("Please sign in again"); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The photo could not be uploaded. Please try again.");
+  return data;
+}
+
 export function fmtDate(v, withTime = true) {
   if (!v) return "";
   const d = new Date(v);
