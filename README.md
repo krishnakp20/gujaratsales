@@ -88,7 +88,7 @@ The demo runs on the client's Hostinger VPS (Ubuntu, nginx) on a subdomain, besi
 - After each push: `sudo bash /opt/gs-shop/deploy/update.sh`.
 - Logs: `sudo journalctl -u gs-shop-api -n 60 --no-pager` (or `gs-shop-web`).
 - `deploy/products.sql` is a copy of the catalogue (no customers or orders). Setup loads it only into an empty database.
-- At go-live, remove the `X-Robots-Tag` line from `/etc/nginx/sites-available/gs-shop` so Google can list the site.
+- Go-live on the main domain: `sudo bash /opt/gs-shop/deploy/golive.sh`. It shows the shop at https://gujaratsales.com, sends www, demo, admin and api there, lets Google list the site, and moves the old site's nginx file to a backup in `/root/nginx-before-golive-…`. The old site's code and database are not touched.
 
 ## Open questions for the client
 
